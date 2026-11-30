@@ -23,7 +23,7 @@ buttons :: proc() {
 		ui.button("Secondary", "rounded-md bg-white px-3.5 py-2 text-sm font-semibold text-gray-900 shadow-xs inset-ring inset-ring-gray-300 transition-colors hover:bg-gray-50 dark:bg-white/10 dark:text-white dark:inset-ring-white/5 dark:hover:bg-white/20")
 		ui.button("Soft", "rounded-md bg-violet-50 px-3.5 py-2 text-sm font-semibold text-violet-600 transition-colors hover:bg-violet-100 dark:bg-violet-500/20 dark:text-violet-300 dark:hover:bg-violet-500/30")
 		ui.button("Rounded", "rounded-full bg-gray-950 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-gray-800 dark:bg-white dark:text-gray-950 dark:hover:bg-gray-200")
-		if ui.button_box("inline-flex items-center gap-1.5 rounded-md bg-violet-600 px-3 py-2 text-sm font-semibold text-white transition-colors hover:bg-violet-500") {
+		if ui.div("inline-flex cursor-pointer items-center gap-1.5 rounded-md bg-violet-600 px-3 py-2 text-sm font-semibold text-white transition-colors hover:bg-violet-500", {.Focusable}) {
 			ui.icon(IC.check_circle, "-ml-0.5 size-5")
 			ui.text("With icon")
 		}
@@ -46,14 +46,14 @@ form :: proc() {
 		ui.text("This information will be displayed publicly.", "mt-1 text-sm/6 text-gray-600 dark:text-gray-400")
 		if ui.div("mt-6 flex flex-col gap-2") {
 			ui.text("Email address", "text-sm/6 font-medium text-gray-900 dark:text-white")
-			ui.text_input(&state.email, "rounded-md bg-white px-3 py-1.5 text-base text-gray-900 outline-1 -outline-offset-1 outline-gray-300 placeholder:text-gray-400 focus:outline-2 focus:-outline-offset-2 focus:outline-violet-600 sm:text-sm/6 dark:bg-white/5 dark:text-white dark:outline-white/10", "you@example.com")
+			ui.text_input(&state.email, "focus:ring-violet-600 sm:text-sm/6", "you@example.com")
 		}
 		if ui.div("mt-6 flex items-center justify-between") {
 			if ui.div("flex flex-col") {
 				ui.text("Available to hire", "text-sm/6 font-medium text-gray-900 dark:text-white")
 				ui.text("Nulla amet tempus sit accumsan.", "text-sm text-gray-500 dark:text-gray-400")
 			}
-			toggle(&state.toggle)
+			ui.toggle(&state.toggle, "", "accent-violet-600")
 		}
 		if ui.div("mt-8 flex justify-end gap-3") {
 			ui.button("Cancel", "rounded-md px-3 py-2 text-sm font-semibold text-gray-900 hover:bg-gray-50 dark:text-white dark:hover:bg-white/5")
@@ -129,24 +129,18 @@ notification :: proc() {
 
 counter :: proc() {
 	if ui.div("flex items-center gap-4") {
-		if ui.button_box("flex size-9 items-center justify-center rounded-full bg-gray-100 text-gray-700 transition-colors hover:bg-gray-200 active:scale-95 dark:bg-white/10 dark:text-white dark:hover:bg-white/15") {
+		if ui.div("flex size-9 cursor-pointer items-center justify-center rounded-full bg-gray-100 text-gray-700 transition-colors hover:bg-gray-200 active:scale-95 dark:bg-white/10 dark:text-white dark:hover:bg-white/15", {.Focusable}) {
 			ui.icon(IC.minus, "size-4")
 			if ui.clicked() {
 				state.counter -= 1
 			}
 		}
 		ui.text(fmt.tprintf("%d", state.counter), "w-12 text-center text-3xl font-semibold tabular-nums text-gray-950 dark:text-white")
-		if ui.button_box("flex size-9 items-center justify-center rounded-full bg-violet-600 text-white transition-colors hover:bg-violet-500 active:scale-95") {
+		if ui.div("flex size-9 cursor-pointer items-center justify-center rounded-full bg-violet-600 text-white transition-colors hover:bg-violet-500 active:scale-95", {.Focusable}) {
 			ui.icon(IC.plus, "size-4")
 			if ui.clicked() {
 				state.counter += 1
 			}
 		}
-	}
-}
-
-toggle :: proc(on: ^bool, loc := #caller_location) {
-	if ui.checkbox(on, "relative flex h-6 w-11 shrink-0 rounded-full bg-gray-200 p-0.5 inset-ring inset-ring-gray-900/5 transition-colors duration-200 checked:bg-violet-600 dark:bg-white/10 dark:inset-ring-white/10", loc = loc) {
-		ui.el(on^ ? "size-5 translate-x-5 rounded-full bg-white shadow-xs ring-1 ring-gray-900/5 transition-transform duration-200 ease-in-out" : "size-5 rounded-full bg-white shadow-xs ring-1 ring-gray-900/5 transition-transform duration-200 ease-in-out")
 	}
 }

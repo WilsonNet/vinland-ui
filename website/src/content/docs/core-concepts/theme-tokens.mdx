@@ -2,7 +2,7 @@
 title: "Theme tokens"
 description: "Every utility resolves through a Theme. Change the tokens and the whole app follows, without touching component code."
 sidebar:
-  order: 5
+  order: 7
 ---
 
 import Preview from '../../../components/Preview.astro';
@@ -50,7 +50,7 @@ This example changes one token, `accent`, which the whole showroom chrome uses. 
 if ui.div("flex flex-wrap justify-center gap-3") {
     for fam in ([]string{"violet", "sky", "emerald", "rose", "amber"}) {
         ui.key(fam)
-        if ui.button_box("flex items-center gap-2 rounded-full py-1.5 pr-4 pl-2 text-sm font-medium text-gray-700 ring-1 ring-gray-950/10 hover:bg-gray-50 dark:text-gray-200 dark:ring-white/15 dark:hover:bg-white/5") {
+        if ui.div("flex cursor-pointer items-center gap-2 rounded-full py-1.5 pr-4 pl-2 text-sm font-medium text-gray-700 ring-1 ring-gray-950/10 hover:bg-gray-50 dark:text-gray-200 dark:ring-white/15 dark:hover:bg-white/5", {.Focusable}) {
             ui.el(fmt.tprintf("size-5 rounded-full bg-%s-500", fam))
             ui.text(fam)
             if ui.clicked() {

@@ -295,7 +295,14 @@ paint_root :: proc(ctx: ^Context) {
 		for oi in ctx.overlays {
 			on := &ctx.nodes[oi]
 			ops := Paint_State{clip = {0, 0, d.size.x, d.size.y}, opacity = 1, xf = XFORM_IDENTITY}
+			before := len(ctx.hits)
 			paint_node(ctx, oi, {0, 0}, &ops, -1, true)
+			if len(ctx.hits) > before {
+				h := &ctx.hits[before]
+				if h.pointer && h.rect.w >= ctx.viewport.x * 0.85 && h.rect.h >= ctx.viewport.y * 0.85 {
+					h.modal_barrier = true
+				}
+			}
 			_ = on
 		}
 	}

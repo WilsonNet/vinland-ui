@@ -2,7 +2,7 @@
 title: "Game UI"
 description: "Skeuomorphic HUDs for games: ornate corner shapes, textured materials, orb gauges and inventories, embeddable in a game's own GL context."
 sidebar:
-  order: 9
+  order: 11
 ---
 
 import Preview from '../../../components/Preview.astro';
@@ -76,7 +76,7 @@ if ui.div("relative h-[420px] w-full overflow-hidden bg-[#0a0d0c]") {
                 for name, i in CMDS {
                     ui.push_id(i)
                     armed := G.armed == i
-                    if ui.button_box("group flex flex-col items-center gap-0.5") {
+                    if ui.div("group flex cursor-pointer flex-col items-center gap-0.5", {.Focusable}) {
                         if ui.div(armed ? "relative flex size-11 items-center justify-center rounded-full bg-radial from-[#fff1c4] via-[#e3c98a] to-[#9b7433] ring-2 ring-[#cfd3d6] shadow-lg shadow-[#e3c98a]/40" : "relative flex size-11 items-center justify-center rounded-full bg-radial from-[#3d63b0] to-[#1b2f5c] ring-2 ring-[#b08a4a] transition group-hover:ring-[#e3c98a]") {
                             ui.icon(ics[i], armed ? "size-6 text-[#2a1a08]" : "size-6 text-[#cfd3d6]")
                             ui.text(KEYS[i], "absolute -right-1 -bottom-1 rounded-sm corner-bevel bg-[#16130f] px-1 font-game text-[11px] font-extrabold text-[#e3c98a] ring-1 ring-[#b08a4a]")
@@ -184,7 +184,7 @@ if ui.div("flex items-start gap-8") {
         for rim, i in RIMS {
             ui.push_id(i)
             sel := G.slot == i
-            if ui.button_box(ui.cx("flex size-14 items-center justify-center rounded-md corner-notch bg-[#16130f] inset-shadow-sm inset-shadow-black ring-2", sel ? "ring-[#fff1c4] bg-[#3a2c14]" : rim)) {
+            if ui.div(ui.cx("flex size-14 cursor-pointer items-center justify-center rounded-md corner-notch bg-[#16130f] inset-shadow-sm inset-shadow-black ring-2", sel ? "ring-[#fff1c4] bg-[#3a2c14]" : rim), {.Focusable}) {
                 if ITEMS[i] != 0 {
                     ui.icon(ITEMS[i], sel ? "size-8 text-[#fff1c4]" : "size-8 text-[#cfd3d6]")
                 }

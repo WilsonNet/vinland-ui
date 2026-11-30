@@ -13,8 +13,10 @@ description: >-
 # vinland-ui
 
 vinland-ui is a utility-first UI framework for Odin. UI is plain Odin code; looks come from
-Tailwind CSS v4 class strings resolved through a `Theme` of design tokens. Nothing is styled
-by default: an element with no classes is an invisible box.
+Tailwind CSS v4 class strings resolved through a `Theme` of design tokens. Layout primitives
+(`ui.div`, `ui.el`) start unstyled and invisible; form controls (`ui.text_input`, `ui.checkbox`,
+`ui.radio`, `ui.toggle`, `ui.slider`) ship with theme-aware defaults that your `class` overrides
+(or pass `{.Unstyled}` to opt out).
 
 Repository layout:
 
@@ -195,7 +197,8 @@ a mismatch). Keep `--out` on disk, not tmpfs. Tests: `python3 tests/hot/test_hot
 
 | Call | Use |
 |---|---|
-| `if ui.div(class) { ... }` | container; closes automatically at the end of the `if` block. **Always use with `if`.** |
+| `if ui.div(class, flags) { ... }` | container; closes automatically at the end of the `if` block. **Always use with `if`.** |
+| `if ui.div("cursor-pointer ...", {.Focusable}) { ...; if ui.clicked() {} }` | clickable/focusable container with arbitrary content |
 | `ui.open(class)` / `ui.close()` | manual container scope (for helpers that open on behalf of a caller) |
 | `ui.el(class)` | leaf box: dividers, swatches, bars, spacers |
 | `ui.text(str, class)` | text element (one run) |
@@ -203,20 +206,22 @@ a mismatch). Keep `--out` on disk, not tmpfs. Tests: `python3 tests/hot/test_hot
 | `ui.icon(handle, "size-5 text-gray-500")` | vector icon; color from `text-*` or `fill-*` |
 | `ui.image(img, "h-48 w-full object-cover rounded-lg")` | raster image (`ui.image_register(ctx, rgba, w, h)`) |
 | `ui.button(label, class, flags) -> bool` | focusable text button; true when activated |
-| `if ui.button_box(class) { ...; if ui.clicked() {} }` | button with arbitrary content |
-| `if ui.pressable(class) {}` | clickable/focusable container without pointer cursor |
-| `if ui.checkbox(&b, class) {}` / `if ui.radio(&v, option, class) {}` | toggles state, sets `checked:` |
-| `ui.slider(&v, lo, hi, track, fill, thumb, step)` | horizontal slider |
-| `ui.text_input(&buf, class, placeholder) -> {changed, submitted}` | single-line field (`[dynamic]u8`) |
+| `ui.checkbox(&b, label, class, flags) -> bool` | theme-styled checkbox (`accent-*` to customize); returns true when toggled |
+| `ui.radio(&v, option, label, class, flags) -> bool` | theme-styled radio option (`accent-*` to customize); returns true when changed |
+| `ui.toggle(&b, label, class, flags) -> bool` | theme-styled pill toggle switch (`accent-*` to customize); returns true when toggled |
+| `ui.slider(&v, lo, hi, track, fill, thumb, step, flags) -> bool` | horizontal slider with theme defaults (empty class strings use theme) |
+| `ui.text_input(&buf, class, placeholder, flags) -> Input_Result` | single-line field (`[dynamic]u8`) with theme defaults, undo/redo, word jumps, drag/double/triple-click selection, `.Password`, `.Unstyled`; returns `{id, changed, submitted, focused}` |
 | `ui.canvas(class, draw_proc, data)` | custom drawing inside a laid-out box |
 
-Interaction is queried on the innermost open element: `ui.clicked()`, `ui.hovered()`,
+Interaction is queried on the innermost open element: `ui.clicked()`, `ui.clicked_self()`, `ui.hovered()`,
 `ui.active()`, `ui.focused()`, `ui.double_clicked()`, `ui.right_clicked()`. For the element just
-created by a leaf call use `ui.last_clicked()`, `ui.last()`, `ui.last_style()`.
+created by a leaf or form call use `ui.last_clicked()`, `ui.last()`, `ui.last_style()`.
 
-State flags (4th-ish param `flags: ui.Elem_Flags`): `{.Selected}`, `{.Checked}`, `{.Disabled}`,
-`{.Open}`, `{.Focusable}`, `{.No_Hit}` drive the `aria-selected:`, `checked:`, `disabled:`, `open:`
+State flags (`flags: ui.Elem_Flags`): `{.Selected}`, `{.Checked}`, `{.Disabled}`,
+`{.Open}`, `{.Focusable}`, `{.No_Hit}`, `{.Password}`, `{.Unstyled}`.
+`{.Selected}`, `{.Checked}`, `{.Disabled}`, `{.Open}` drive the `aria-selected:`, `checked:`, `disabled:`, `open:`
 variants. Example: `ui.button(label, "... aria-selected:bg-white", i == tab ? {.Selected} : {})`.
+`ui.focus(res.id)` focuses an input programmatically; `fixed inset-0` overlays automatically trap `Tab` / `Shift+Tab` inside the modal.
 
 Identity: elements are keyed by call site + occurrence, so loops just work. When list items can
 reorder, call `ui.key(item.id)` before the element. Use `ui.push_id(x)`/`ui.pop_id()` around a

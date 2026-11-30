@@ -55,6 +55,11 @@ init_state :: proc(a: ^app.App) {
 	s.page = page_index("introduction")
 	s.demo.slider = 40
 	s.demo.radio = 1
+	s.demo.form_slider = 65
+	s.demo.form_notify = true
+	s.demo.form_plan = 1
+	append(&s.demo.form_pass, "hunter2")
+	append(&s.demo.form_disabled, "Read-only value")
 	if len(os.args) > 1 {
 		for arg in os.args[1:] {
 			if strings.has_prefix(arg, "--page=") {

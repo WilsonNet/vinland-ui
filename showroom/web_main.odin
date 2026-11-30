@@ -59,6 +59,11 @@ main :: proc() {
 	register_pages()
 	s.demo.slider = 40
 	s.demo.radio = 1
+	s.demo.form_slider = 65
+	s.demo.form_notify = true
+	s.demo.form_plan = 1
+	append(&s.demo.form_pass, "hunter2")
+	append(&s.demo.form_disabled, "Read-only value")
 	buf: [128]u8
 	slug := js.get_element_key_string("vui-page", "content", buf[:])
 	web_page = page_index(slug)

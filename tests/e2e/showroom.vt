@@ -53,3 +53,32 @@ test "hot reload docs page"
   expect-text "vui-hot examples/counter"
   expect-class "Hot reload" text-accent
   screenshot hot-reload
+
+test "elements docs page"
+  click "Elements"
+  wait 3
+  expect-text "Containers and leaf boxes"
+  scroll 2000 600 400
+  settle
+  expect-text "Activated 0 times"
+  click "Clickable container"
+  wait 3
+  expect-text "Activated 1 times"
+  screenshot elements
+
+test "forms docs page"
+  click "Forms & inputs"
+  wait 3
+  expect-text "Text inputs out of the box"
+  scroll 700 600 400
+  settle
+  click "Full name"
+  type "Ada Lovelace"
+  key a ctrl
+  wait 2
+  screenshot forms
+  scroll 2600 600 400
+  settle
+  click "Save changes"
+  wait 3
+  expect-text "Saved 'Untitled' (quality 65%)"

@@ -144,12 +144,41 @@ Anim_Track :: struct {
 	moving: bool,
 }
 
+Text_Snapshot :: struct {
+	text:   []u8,
+	cursor: int,
+	anchor: int,
+}
+
+EDIT_UNDO_MAX :: 32
+
 Edit_State :: struct {
-	cursor:   int,
-	anchor:   int,
-	scroll_x: f32,
-	blink_t:  f64,
-	dragging: bool,
+	cursor:      int,
+	anchor:      int,
+	scroll_x:    f32,
+	blink_t:     f64,
+	dragging:    bool,
+	drag_multi:  bool,
+	typing:      bool,
+	was_focused: bool,
+	undo:        [EDIT_UNDO_MAX]Text_Snapshot,
+	undo_count:  int,
+	redo:        [EDIT_UNDO_MAX]Text_Snapshot,
+	redo_count:  int,
+}
+
+@(private)
+edit_state_destroy :: proc(ed: ^Edit_State) {
+	for i in 0 ..< ed.undo_count {
+		delete(ed.undo[i].text)
+		ed.undo[i] = {}
+	}
+	for i in 0 ..< ed.redo_count {
+		delete(ed.redo[i].text)
+		ed.redo[i] = {}
+	}
+	ed.undo_count = 0
+	ed.redo_count = 0
 }
 
 Elem_State :: struct {
@@ -258,19 +287,20 @@ Image_Def :: struct {
 }
 
 Hit :: struct {
-	id:        Id,
-	parent:    i32,
-	rect:      Rect, // logical, untransformed local rect in absolute coords
-	clip:      Rect,
-	inv:       Xform, // inverse of node transform (absolute)
-	has_xf:    bool,
-	cursor:    Cursor,
-	pointer:   bool,
-	focusable: bool,
-	text_input: bool,
-	scroll:    [2]bool,
-	thumb:     i8, // scrollbar thumb: 0 none, 1 vertical, 2 horizontal
-	radius:    [4]f32,
+	id:            Id,
+	parent:        i32,
+	rect:          Rect, // logical, untransformed local rect in absolute coords
+	clip:          Rect,
+	inv:           Xform, // inverse of node transform (absolute)
+	has_xf:        bool,
+	cursor:        Cursor,
+	pointer:       bool,
+	focusable:     bool,
+	text_input:    bool,
+	modal_barrier: bool,
+	scroll:        [2]bool,
+	thumb:         i8, // scrollbar thumb: 0 none, 1 vertical, 2 horizontal
+	radius:        [4]f32,
 }
 
 Clipboard_Get :: #type proc(allocator: mem.Allocator) -> string
@@ -323,6 +353,7 @@ Context :: struct {
 	draw:         Draw_List,
 	overlays:     [dynamic]i32,
 	root:         i32,
+	last_idx:     i32,
 	clipboard_get: Clipboard_Get,
 	clipboard_set: Clipboard_Set,
 	text_gamma:   f32,
@@ -405,6 +436,7 @@ destroy :: proc(ctx: ^Context) {
 		if st.user != nil && st.user_free != nil {
 			st.user_free(st.user)
 		}
+		edit_state_destroy(&st.edit)
 		free(st)
 	}
 	delete(ctx.states)
@@ -552,6 +584,7 @@ begin_frame :: proc(ctx: ^Context, input: Input, viewport: [2]f32, scale: f32, t
 	root.state = state_get(ctx, root.id)
 	append(&ctx.nodes, root)
 	ctx.root = 0
+	ctx.last_idx = 0
 	append(&ctx.stack, 0)
 	append(&ctx.positioned, 0)
 }
@@ -582,6 +615,7 @@ gc_states :: proc(ctx: ^Context) {
 		if st.user != nil && st.user_free != nil {
 			st.user_free(st.user)
 		}
+		edit_state_destroy(&st.edit)
 		delete_key(&ctx.states, id)
 		free(st)
 	}
@@ -700,6 +734,8 @@ Elem_Flag :: enum u8 {
 	Open,
 	Focusable,
 	No_Hit,
+	Password,
+	Unstyled,
 }
 Elem_Flags :: bit_set[Elem_Flag;u8]
 
@@ -868,6 +904,7 @@ open_node :: proc(ctx: ^Context, kind: Node_Kind, class: string, flags: Elem_Fla
 
 	idx := i32(len(ctx.nodes))
 	append(&ctx.nodes, n)
+	ctx.last_idx = idx
 	parent = &ctx.nodes[pi]
 	if parent.last >= 0 {
 		ctx.nodes[parent.last].next = idx
@@ -935,19 +972,6 @@ el :: proc(class: string = "", flags: Elem_Flags = {}, loc := #caller_location) 
 	ctx := g_ctx
 	idx := open_node(ctx, .Box, class, flags, loc)
 	ctx.nodes[idx].state.prev_children = 0
-}
-
-// A focusable, clickable container. Query with ui.clicked() inside the scope.
-@(deferred_none = close)
-pressable :: proc(class: string = "", flags: Elem_Flags = {}, loc := #caller_location) -> bool {
-	ctx := g_ctx
-	f := flags
-	if .Disabled not_in f {
-		f += {.Focusable}
-	}
-	idx := open_node(ctx, .Box, class, f, loc)
-	push_scope(ctx, idx)
-	return true
 }
 
 // Text paragraph container. Add runs with ui.span().
@@ -1049,7 +1073,7 @@ cur_node :: proc() -> ^Node {
 @(private)
 last_node :: proc() -> ^Node {
 	ctx := g_ctx
-	return &ctx.nodes[len(ctx.nodes) - 1]
+	return &ctx.nodes[ctx.last_idx]
 }
 
 // Current element (the innermost open scope).
@@ -1138,17 +1162,8 @@ remember :: proc($T: typeid, init: T, loc := #caller_location) -> ^T {
 	return cast(^T)st.user
 }
 
-focus :: proc(id: Id) {
-	ctx := g_ctx
-	if ctx.focus_id != 0 {
-		if st, ok := ctx.states[ctx.focus_id]; ok {
-			st.focused = false
-		}
-	}
-	ctx.focus_id = id
-	if st, ok := ctx.states[id]; ok {
-		st.focused = true
-	}
+focus :: proc(id: Id, select_all := false) {
+	set_focus(g_ctx, id, select_all)
 }
 
 // Requests the scroll container `id` to scroll so that its y offset becomes `y`.

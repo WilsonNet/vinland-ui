@@ -266,13 +266,14 @@ set_focus :: proc(ctx: ^Context, id: Id, visible: bool) {
 		ctx.focus_visible = visible && id != 0
 		return
 	}
+	ctx.animating = true
 	if ctx.focus_id != 0 {
 		if st, ok := ctx.states[ctx.focus_id]; ok {
 			st.focused = false
 		}
 	}
 	ctx.focus_id = id
-	ctx.focus_visible = visible
+	ctx.focus_visible = visible && id != 0
 	if id != 0 {
 		if st, ok := ctx.states[id]; ok {
 			st.focused = true
@@ -283,10 +284,26 @@ set_focus :: proc(ctx: ^Context, id: Id, visible: bool) {
 
 @(private)
 move_focus :: proc(ctx: ^Context, forward: bool) {
+	start := 0
+	for i := len(ctx.hits) - 1; i >= 0; i -= 1 {
+		if ctx.hits[i].modal_barrier {
+			start = i
+			break
+		}
+	}
 	order := make([dynamic]Id, context.temp_allocator)
-	for h in ctx.hits {
+	for h in ctx.hits[start:] {
 		if h.focusable || h.text_input {
-			append(&order, h.id)
+			dup := false
+			for existing in order {
+				if existing == h.id {
+					dup = true
+					break
+				}
+			}
+			if !dup {
+				append(&order, h.id)
+			}
 		}
 	}
 	if len(order) == 0 {

@@ -36,8 +36,9 @@ first in the renderer and hands the second to a vocabulary people already know.
 - **Design tokens.** Every utility resolves through a `Theme` (colors, spacing, radii, shadows,
   type, breakpoints...). Tokens can carry light and dark values and can be loaded from JSON, so an
   app can be re-skinned without touching component code.
-- **Unstyled core.** A `ui.div` is an empty box. Buttons, checkboxes, sliders and text inputs are
-  behaviour only; every pixel comes from your classes.
+- **Unstyled layout, themed forms.** A `ui.div` is an empty box. Form controls (`text_input`,
+  `checkbox`, `radio`, `toggle`, `slider`) ship with theme-aware defaults and full desktop
+  keyboard/pointer interactions, and customize with utility classes or `.Unstyled`.
 - **Real layout.** Block flow, flexbox (grow/shrink/wrap/auto margins), grid (fr/px/auto tracks,
   spans), absolute/fixed positioning, scroll containers.
 - **Vector canvas.** `ui.canvas` boxes draw charts, meters and dials with GPU primitives
@@ -175,8 +176,8 @@ version that is not deployed.)
 
 ## The showroom
 
-`showroom/` is the documentation: every Tailwind docs page (184 utility pages plus guides), each
-with its class reference and, for everything the renderer draws, live examples whose code is the
+`showroom/` is the documentation: every Tailwind docs page plus guides (Elements, Forms & inputs,
+Layout, Canvas, Game UI, Testing), each with its class reference and live examples whose code is the
 real source cut from the showroom files. Search with Ctrl+K, toggle dark mode from the top bar.
 
 ## Driving an app from the terminal
@@ -282,6 +283,9 @@ Measured (tracker, continuous rendering, 1770×1140): GPU 1.1 ms/frame with flat
 
 - [tracker](https://github.com/WilsonNet/tracker): a keyboard-first multitrack recorder; its
   whole window (track strips, knobs, meters, FX rack graphs) is vinland-ui.
+- [tabmaster-2000](https://github.com/WilsonNet/tabmaster-2000): a keyboard-driven guitar and
+  music practice workstation for YouTube tab videos (loop ruler, library drawer, bookmarks,
+  modal forms, and an embedded `libmpv` video stage).
 
 ## Status
 

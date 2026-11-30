@@ -12,6 +12,8 @@ register_pages :: proc() {
 	page("Getting started", "testing", "Testing", "Playwright-style end-to-end tests for native apps: click by text, assert on the element tree, diff screenshots against baselines. Headless runs are sandboxed.", page_testing)
 	page("Getting started", "showcase", "Component showcase", "Interfaces assembled from utilities only. Nothing on this page is a built-in widget style.", page_showcase)
 	page("Core concepts", "utility-classes", "Styling with utility classes", "Build any design by combining single-purpose classes directly in your Odin code.", page_utility_classes)
+	page("Core concepts", "elements", "Elements", "The core immediate-mode primitives: containers, leaf boxes, text runs, buttons, icons, images, and interaction queries.", page_elements)
+	page("Core concepts", "forms", "Forms & inputs", "Theme-aware text inputs, checkboxes, radios, toggles, and sliders with desktop keyboard and pointer interactions.", page_forms)
 	page("Core concepts", "states", "Hover, focus and other states", "Prefix a utility with a variant to apply it conditionally.", page_states)
 	page("Core concepts", "responsive-design", "Responsive design", "Breakpoint variants adapt a layout to the window width.", page_responsive)
 	page("Core concepts", "dark-mode", "Dark mode", "Style for a dark color scheme with the dark: variant, or with tokens that carry both values.", page_dark_mode)
@@ -294,7 +296,7 @@ page_states :: proc() {
 	h2("Group states")
 	para("Mark a parent with `group` and style children with `group-hover:` and friends.")
 	if example() {
-		if ui.button_box("group block w-full max-w-xs rounded-lg bg-white p-6 shadow-lg ring-1 ring-gray-900/5 transition hover:bg-sky-500 hover:ring-sky-500 dark:bg-white/5 dark:ring-white/10") {
+		if ui.div("group block w-full max-w-xs cursor-pointer rounded-lg bg-white p-6 shadow-lg ring-1 ring-gray-900/5 transition hover:bg-sky-500 hover:ring-sky-500 dark:bg-white/5 dark:ring-white/10", {.Focusable}) {
 			if ui.div("flex items-center gap-3") {
 				ui.icon(IC.bolt, "size-6 text-sky-500 group-hover:text-white")
 				ui.text("New project", "text-sm font-semibold text-gray-900 group-hover:text-white dark:text-white")
@@ -400,7 +402,7 @@ ui.div("rounded-card bg-brand p-6")`)
 		if ui.div("flex flex-wrap justify-center gap-3") {
 			for fam in ([]string{"violet", "sky", "emerald", "rose", "amber"}) {
 				ui.key(fam)
-				if ui.button_box("flex items-center gap-2 rounded-full py-1.5 pr-4 pl-2 text-sm font-medium text-gray-700 ring-1 ring-gray-950/10 hover:bg-gray-50 dark:text-gray-200 dark:ring-white/15 dark:hover:bg-white/5") {
+				if ui.div("flex cursor-pointer items-center gap-2 rounded-full py-1.5 pr-4 pl-2 text-sm font-medium text-gray-700 ring-1 ring-gray-950/10 hover:bg-gray-50 dark:text-gray-200 dark:ring-white/15 dark:hover:bg-white/5", {.Focusable}) {
 					ui.el(fmt.tprintf("size-5 rounded-full bg-%s-500", fam))
 					ui.text(fam)
 					if ui.clicked() {

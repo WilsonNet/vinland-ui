@@ -360,3 +360,278 @@ unscrolled_container_does_not_animate_scrollbar_at_startup :: proc(t: ^testing.T
 	}
 	testing.expect(t, !ctx.animating, "scrollbar animation stops after fade window")
 }
+
+@(test)
+text_input_caret_and_selection_render_inside_box :: proc(t: ^testing.T) {
+	ctx := setup()
+	defer teardown(ctx)
+	@(static) buf: [dynamic]u8
+	clear(&buf)
+	defer delete(buf)
+	append(&buf, "hello world")
+
+	@(static) res: ui.Input_Result
+	build :: proc() {
+		if ui.div("p-4 w-[300px]") {
+			res = ui.text_input(&buf, "w-full", "Placeholder")
+		}
+	}
+
+	frame(ctx, build)
+	ui.focus(res.id)
+	frame(ctx, build, input = {keys_pressed = {.A}, mods = {.Ctrl}})
+	testing.expect(t, res.focused, "text_input is focused")
+	testing.expect(t, ctx.animating, "focused text_input animates caret blink")
+
+	// Find inner clip box, selection box, and caret box inside ctx.nodes
+	clip_idx := -1
+	for &n, i in ctx.nodes {
+		if n.kind == .Box && n.class == "relative flex min-w-0 flex-1 items-center overflow-hidden" {
+			clip_idx = i
+			break
+		}
+	}
+	testing.expect(t, clip_idx >= 0, "inner clip box exists")
+
+	sel_ok := false
+	caret_ok := false
+	for &n in ctx.nodes {
+		if n.kind == .Box && n.parent == i32(clip_idx) && n.style.position == .Absolute {
+			testing.expect_value(t, n.cb, i32(clip_idx))
+			if n.size.x > 10 && n.size.y > 10 {
+				sel_ok = true
+			} else if n.size.x > 0 && n.size.x <= 3 && n.size.y > 10 {
+				caret_ok = true
+			}
+		}
+	}
+	testing.expect(t, sel_ok, "selection box laid out with valid cb and non-zero size")
+	testing.expect(t, caret_ok, "caret box laid out with valid cb and non-zero size")
+}
+
+@(test)
+text_input_last_and_result_id_focus :: proc(t: ^testing.T) {
+	ctx := setup()
+	defer teardown(ctx)
+	@(static) buf: [dynamic]u8
+	clear(&buf)
+	defer delete(buf)
+
+	@(static) res: ui.Input_Result
+	@(static) last_id: ui.Id
+	build :: proc() {
+		res = ui.text_input(&buf, "w-64", "Type here")
+		last_id = ui.last().id
+	}
+
+	frame(ctx, build)
+	testing.expect_value(t, last_id, res.id)
+	ui.focus(res.id)
+	testing.expect(t, ctx.animating, "ui.focus wakes next frame")
+	frame(ctx, build)
+	testing.expect(t, res.focused, "text_input reports focused after ui.focus(res.id)")
+}
+
+@(test)
+text_input_editing_undo_redo_and_word_boundaries :: proc(t: ^testing.T) {
+	ctx := setup()
+	defer teardown(ctx)
+	@(static) buf: [dynamic]u8
+	clear(&buf)
+	defer delete(buf)
+
+	@(static) res: ui.Input_Result
+	@(static) pass_buf: [dynamic]u8
+	clear(&pass_buf)
+	defer delete(pass_buf)
+	append(&pass_buf, "secret")
+	@(static) pass_res: ui.Input_Result
+	@(static) copied: string
+	ctx.clipboard_set = proc(s: string) {
+		copied = strings.clone(s, context.temp_allocator)
+	}
+
+	build :: proc() {
+		if ui.div("flex flex-col gap-2 w-[300px]") {
+			res = ui.text_input(&buf, "w-full", "URL")
+			pass_res = ui.text_input(&pass_buf, "w-full", "Pass", {.Password})
+		}
+	}
+
+	frame(ctx, build)
+	ui.focus(res.id)
+	frame(ctx, build, input = {text = "https://a-b"})
+	testing.expect(t, res.changed, "typing marks changed")
+	testing.expect_value(t, string(buf[:]), "https://a-b")
+
+	// Word-left stops at '-' boundary ("b"), then Backspace deletes "b"
+	frame(ctx, build, input = {keys_pressed = {.Left}, mods = {.Ctrl}})
+	frame(ctx, build, input = {keys_pressed = {.Delete}})
+	testing.expect_value(t, string(buf[:]), "https://a-")
+
+	// Ctrl+Z undoes Delete, Ctrl+Z again undoes coalesced typed run
+	frame(ctx, build, input = {keys_pressed = {.Z}, mods = {.Ctrl}})
+	testing.expect_value(t, string(buf[:]), "https://a-b")
+	frame(ctx, build, input = {keys_pressed = {.Z}, mods = {.Ctrl}})
+	testing.expect_value(t, string(buf[:]), "")
+
+	// Ctrl+Shift+Z redoes back
+	frame(ctx, build, input = {keys_pressed = {.Z}, mods = {.Ctrl, .Shift}})
+	testing.expect_value(t, string(buf[:]), "https://a-b")
+
+	// Ctrl+A + typing replaces whole text
+	frame(ctx, build, input = {keys_pressed = {.A}, mods = {.Ctrl}})
+	frame(ctx, build, input = {text = "new"})
+	testing.expect_value(t, string(buf[:]), "new")
+
+	// Double-click selects word, triple-click selects all
+	ui.focus(res.id)
+	frame(ctx, build, input = {text = " one"})
+	testing.expect_value(t, string(buf[:]), "new one")
+	st := ctx.states[res.id]
+	cx := st.rect.x + 18
+	cy := st.rect.y + st.rect.h * 0.5
+	frame(ctx, build, input = {mouse = {cx, cy}, mouse_inside = true, buttons = {.Left}, pressed = {.Left}, click_count = 2})
+	frame(ctx, build, input = {mouse = {cx, cy}, mouse_inside = true, released = {.Left}})
+	testing.expect(t, st.edit.cursor != st.edit.anchor, "double click selects word")
+	frame(ctx, build, input = {mouse = {cx, cy}, mouse_inside = true, buttons = {.Left}, pressed = {.Left}, click_count = 3})
+	frame(ctx, build, input = {mouse = {cx, cy}, mouse_inside = true, released = {.Left}})
+	testing.expect_value(t, min(st.edit.cursor, st.edit.anchor), 0)
+	testing.expect_value(t, max(st.edit.cursor, st.edit.anchor), len(buf))
+
+	// Password blocks clipboard copy
+	copied = ""
+	ui.focus(pass_res.id)
+	frame(ctx, build, input = {keys_pressed = {.A}, mods = {.Ctrl}})
+	frame(ctx, build, input = {keys_pressed = {.C}, mods = {.Ctrl}})
+	testing.expect_value(t, copied, "")
+}
+
+@(test)
+modal_traps_tab_focus_and_selects_text_input :: proc(t: ^testing.T) {
+	ctx := setup()
+	defer teardown(ctx)
+	@(static) a_buf: [dynamic]u8
+	@(static) b_buf: [dynamic]u8
+	clear(&a_buf)
+	clear(&b_buf)
+	defer delete(a_buf)
+	defer delete(b_buf)
+	append(&a_buf, "alpha")
+	append(&b_buf, "beta")
+
+	@(static) bg_id: ui.Id
+	@(static) a_res: ui.Input_Result
+	@(static) b_res: ui.Input_Result
+	@(static) ok_id: ui.Id
+	build :: proc() {
+		if ui.div("flex flex-col p-4") {
+			_ = ui.button("Background", "px-3 py-1")
+			bg_id = ui.last().id
+		}
+		if ui.div("fixed inset-0 z-50 flex items-center justify-center bg-black/50") {
+			if ui.div("w-[300px] bg-white p-4 flex flex-col gap-2") {
+				a_res = ui.text_input(&a_buf, "w-full")
+				b_res = ui.text_input(&b_buf, "w-full")
+				_ = ui.button("OK", "px-3 py-1")
+				ok_id = ui.last().id
+			}
+		}
+	}
+
+	frame(ctx, build)
+	ui.focus(a_res.id)
+	frame(ctx, build)
+	testing.expect_value(t, ctx.focus_id, a_res.id)
+
+	// Tab -> b_res (and auto-selects "beta")
+	frame(ctx, build, input = {keys_pressed = {.Tab}})
+	testing.expect_value(t, ctx.focus_id, b_res.id)
+	frame(ctx, build)
+	bst := ctx.states[b_res.id]
+	testing.expect_value(t, min(bst.edit.cursor, bst.edit.anchor), 0)
+	testing.expect_value(t, max(bst.edit.cursor, bst.edit.anchor), len(b_buf))
+
+	// Tab -> OK -> Tab wraps back to a_res, never to Background button
+	frame(ctx, build, input = {keys_pressed = {.Tab}})
+	testing.expect_value(t, ctx.focus_id, ok_id)
+	frame(ctx, build, input = {keys_pressed = {.Tab}})
+	testing.expect_value(t, ctx.focus_id, a_res.id)
+	testing.expect(t, ctx.focus_id != bg_id, "Tab trapped inside fixed modal")
+
+	// Shift+Tab wraps back to OK
+	frame(ctx, build, input = {keys_pressed = {.Tab}, mods = {.Shift}})
+	testing.expect_value(t, ctx.focus_id, ok_id)
+}
+
+@(test)
+form_controls_defaults_and_interactions :: proc(t: ^testing.T) {
+	ctx := setup()
+	defer teardown(ctx)
+	@(static) chk: bool
+	@(static) tog: bool
+	@(static) rad: int
+	@(static) val: f32
+	chk = false
+	tog = false
+	rad = 0
+	val = 50
+
+	@(static) chk_id: ui.Id
+	@(static) tog_id: ui.Id
+	@(static) rad2_id: ui.Id
+	@(static) sld_id: ui.Id
+	build :: proc() {
+		if ui.div("flex w-[300px] flex-col gap-3 p-4") {
+			ui.checkbox(&chk, "Agree")
+			chk_id = ui.last().id
+			ui.toggle(&tog, "Alerts")
+			tog_id = ui.last().id
+			ui.radio(&rad, 0, "One")
+			ui.radio(&rad, 1, "Two")
+			rad2_id = ui.last().id
+			ui.slider(&val, 0, 100, step = 10)
+			sld_id = ui.last().id
+		}
+	}
+
+	frame(ctx, build)
+	// Slider fill and thumb nodes must have valid cb == slider node and non-zero thumb size
+	sld_idx := -1
+	for &n, i in ctx.nodes {
+		if n.id == sld_id {
+			sld_idx = i
+			break
+		}
+	}
+	testing.expect(t, sld_idx >= 0, "slider node exists")
+	child_abs := 0
+	for &n in ctx.nodes {
+		if n.parent == i32(sld_idx) && n.style.position == .Absolute {
+			testing.expect_value(t, n.cb, i32(sld_idx))
+			child_abs += 1
+		}
+	}
+	testing.expect_value(t, child_abs, 2)
+
+	// Keyboard activation on checkbox, toggle, radio, slider
+	ui.focus(chk_id)
+	frame(ctx, build, input = {keys_pressed = {.Space}})
+	testing.expect(t, chk, "Space toggles checkbox")
+
+	ui.focus(tog_id)
+	frame(ctx, build, input = {keys_pressed = {.Enter}})
+	testing.expect(t, tog, "Enter toggles switch")
+
+	ui.focus(rad2_id)
+	frame(ctx, build, input = {keys_pressed = {.Space}})
+	testing.expect_value(t, rad, 1)
+
+	ui.focus(sld_id)
+	frame(ctx, build, input = {keys_pressed = {.Right}})
+	testing.expect_value(t, val, 60)
+	frame(ctx, build, input = {keys_pressed = {.Home}})
+	testing.expect_value(t, val, 0)
+	frame(ctx, build, input = {keys_pressed = {.End}})
+	testing.expect_value(t, val, 100)
+}

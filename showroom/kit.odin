@@ -314,7 +314,7 @@ code_panel :: proc(src: string) {
 				ui.pop_id()
 			}
 		}
-		if ui.button_box("absolute top-2 right-2 rounded-md p-1.5 text-gray-500 opacity-0 transition group-hover:opacity-100 hover:bg-white/10 hover:text-gray-300") {
+		if ui.div("absolute top-2 right-2 cursor-pointer rounded-md p-1.5 text-gray-500 opacity-0 transition group-hover:opacity-100 hover:bg-white/10 hover:text-gray-300", {.Focusable}) {
 			ui.icon(IC.document_duplicate, "size-4")
 			if ui.clicked() {
 				ctx := ui.ctx_get()

@@ -13,25 +13,15 @@ register_interactivity_examples :: proc() {
 	EXAMPLES["fill"] = ex_fill
 }
 
-check_box :: proc(value: ^bool, label: string, accent: string, loc := #caller_location) {
-	if ui.checkbox(value, "group flex items-center gap-3", loc = loc) {
-		if ui.div(ui.cx("flex size-5 items-center justify-center rounded border border-gray-300 bg-white transition-colors dark:border-white/20 dark:bg-white/5", fmt.tprintf("group-aria-selected:bg-%s", accent), value^ ? fmt.tprintf("border-%s bg-%s dark:border-%s dark:bg-%s", accent, accent, accent, accent) : "")) {
-			if value^ {
-				ui.icon(IC.check, "size-4 text-white")
-			}
-		}
-		ui.text(label, "text-sm text-gray-700 dark:text-gray-300")
-	}
-}
-
 ex_accent :: proc() {
-	h3("Controls styled by state")
-	para("Form controls are plain elements with behaviour. `ui.checkbox` toggles a bool and lights up the `checked:` variant; the look is entirely yours.")
+	h3("Checkboxes, radios and toggles")
+	para("Form controls come with theme-aware defaults. Override the highlight with `accent-<color>`.")
 	if example() {
 		if ui.div("flex flex-col gap-3") {
-			check_box(&s.demo.checked[0], "Default", "gray-900")
-			check_box(&s.demo.checked[1], "Accent violet", "violet-500")
-			check_box(&s.demo.checked[2], "Accent pink", "pink-500")
+			ui.checkbox(&s.demo.checked[0], "Theme default")
+			ui.checkbox(&s.demo.checked[1], "Accent emerald", "accent-emerald-500")
+			ui.checkbox(&s.demo.checked[2], "Accent pink", "accent-pink-500")
+			ui.toggle(&s.demo.toggle, "Notifications", "accent-sky-500")
 		}
 	}
 	h3("Radio groups")
@@ -39,17 +29,14 @@ ex_accent :: proc() {
 		if ui.div("flex flex-col gap-3") {
 			for label, i in ([]string{"Small", "Medium", "Large"}) {
 				ui.key(label)
-				if ui.radio(&s.demo.radio, i, "group flex items-center gap-3") {
-					ui.el("size-4 rounded-full border border-gray-300 bg-white checked:border-[5px] checked:border-violet-500 dark:border-white/20 dark:bg-white/5", s.demo.radio == i ? {.Checked} : {})
-					ui.text(label, "text-sm text-gray-700 dark:text-gray-300")
-				}
+				ui.radio(&s.demo.radio, i, label, "accent-violet-500")
 			}
 		}
 	}
 	h3("Sliders")
 	if example() {
 		if ui.div("flex w-72 flex-col gap-3") {
-			ui.slider(&s.demo.slider, 0, 100, "relative h-1.5 w-full rounded-full bg-gray-200 dark:bg-white/10", "rounded-full bg-violet-500", "size-4 rounded-full bg-white shadow ring-1 ring-gray-950/10 focus-visible:ring-2 focus-visible:ring-violet-500", 1)
+			ui.slider(&s.demo.slider, 0, 100, "accent-violet-500", step = 1)
 			ui.text(fmt.tprintf("Volume %.0f", s.demo.slider), "text-sm text-gray-600 dark:text-gray-400")
 		}
 	}

@@ -36,6 +36,16 @@
    "group": "Core concepts"
   },
   {
+   "slug": "elements",
+   "title": "Elements",
+   "group": "Core concepts"
+  },
+  {
+   "slug": "forms",
+   "title": "Forms & inputs",
+   "group": "Core concepts"
+  },
+  {
    "slug": "states",
    "title": "Hover, focus and other states",
    "group": "Core concepts"
@@ -1674,7 +1684,7 @@
    "title": "Component showcase",
    "group": "Getting started",
    "desc": "Interfaces assembled from utilities only. Nothing on this page is a built-in widget style.",
-   "content_bottom": 6114.0,
+   "content_bottom": 6118.0,
    "blocks": [
     {
      "kind": "Para",
@@ -1686,7 +1696,7 @@
     },
     {
      "kind": "Example",
-     "code": "if ui.div(\"flex flex-wrap items-center gap-3\") {\n    ui.button(\"Primary\", \"rounded-md bg-violet-600 px-3.5 py-2 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-violet-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-600\")\n    ui.button(\"Secondary\", \"rounded-md bg-white px-3.5 py-2 text-sm font-semibold text-gray-900 shadow-xs inset-ring inset-ring-gray-300 transition-colors hover:bg-gray-50 dark:bg-white/10 dark:text-white dark:inset-ring-white/5 dark:hover:bg-white/20\")\n    ui.button(\"Soft\", \"rounded-md bg-violet-50 px-3.5 py-2 text-sm font-semibold text-violet-600 transition-colors hover:bg-violet-100 dark:bg-violet-500/20 dark:text-violet-300 dark:hover:bg-violet-500/30\")\n    ui.button(\"Rounded\", \"rounded-full bg-gray-950 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-gray-800 dark:bg-white dark:text-gray-950 dark:hover:bg-gray-200\")\n    if ui.button_box(\"inline-flex items-center gap-1.5 rounded-md bg-violet-600 px-3 py-2 text-sm font-semibold text-white transition-colors hover:bg-violet-500\") {\n        ui.icon(IC.check_circle, \"-ml-0.5 size-5\")\n        ui.text(\"With icon\")\n    }\n    ui.button(\"Disabled\", \"rounded-md bg-violet-600 px-3.5 py-2 text-sm font-semibold text-white disabled:opacity-50 disabled:cursor-not-allowed\", {.Disabled})\n}",
+     "code": "if ui.div(\"flex flex-wrap items-center gap-3\") {\n    ui.button(\"Primary\", \"rounded-md bg-violet-600 px-3.5 py-2 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-violet-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-600\")\n    ui.button(\"Secondary\", \"rounded-md bg-white px-3.5 py-2 text-sm font-semibold text-gray-900 shadow-xs inset-ring inset-ring-gray-300 transition-colors hover:bg-gray-50 dark:bg-white/10 dark:text-white dark:inset-ring-white/5 dark:hover:bg-white/20\")\n    ui.button(\"Soft\", \"rounded-md bg-violet-50 px-3.5 py-2 text-sm font-semibold text-violet-600 transition-colors hover:bg-violet-100 dark:bg-violet-500/20 dark:text-violet-300 dark:hover:bg-violet-500/30\")\n    ui.button(\"Rounded\", \"rounded-full bg-gray-950 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-gray-800 dark:bg-white dark:text-gray-950 dark:hover:bg-gray-200\")\n    if ui.div(\"inline-flex cursor-pointer items-center gap-1.5 rounded-md bg-violet-600 px-3 py-2 text-sm font-semibold text-white transition-colors hover:bg-violet-500\", {.Focusable}) {\n        ui.icon(IC.check_circle, \"-ml-0.5 size-5\")\n        ui.text(\"With icon\")\n    }\n    ui.button(\"Disabled\", \"rounded-md bg-violet-600 px-3.5 py-2 text-sm font-semibold text-white disabled:opacity-50 disabled:cursor-not-allowed\", {.Disabled})\n}",
      "rect": [
       356.0,
       340.0,
@@ -1722,16 +1732,16 @@
     },
     {
      "kind": "Example",
-     "code": "if ui.div(\"w-full max-w-md\") {\n    ui.text(\"Profile\", \"text-base font-semibold text-gray-900 dark:text-white\")\n    ui.text(\"This information will be displayed publicly.\", \"mt-1 text-sm/6 text-gray-600 dark:text-gray-400\")\n    if ui.div(\"mt-6 flex flex-col gap-2\") {\n        ui.text(\"Email address\", \"text-sm/6 font-medium text-gray-900 dark:text-white\")\n        ui.text_input(&state.email, \"rounded-md bg-white px-3 py-1.5 text-base text-gray-900 outline-1 -outline-offset-1 outline-gray-300 placeholder:text-gray-400 focus:outline-2 focus:-outline-offset-2 focus:outline-violet-600 sm:text-sm/6 dark:bg-white/5 dark:text-white dark:outline-white/10\", \"you@example.com\")\n    }\n    if ui.div(\"mt-6 flex items-center justify-between\") {\n        if ui.div(\"flex flex-col\") {\n            ui.text(\"Available to hire\", \"text-sm/6 font-medium text-gray-900 dark:text-white\")\n            ui.text(\"Nulla amet tempus sit accumsan.\", \"text-sm text-gray-500 dark:text-gray-400\")\n        }\n        toggle(&state.toggle)\n    }\n    if ui.div(\"mt-8 flex justify-end gap-3\") {\n        ui.button(\"Cancel\", \"rounded-md px-3 py-2 text-sm font-semibold text-gray-900 hover:bg-gray-50 dark:text-white dark:hover:bg-white/5\")\n        ui.button(\"Save\", \"rounded-md bg-violet-600 px-3 py-2 text-sm font-semibold text-white shadow-xs hover:bg-violet-500\")\n    }\n}",
+     "code": "if ui.div(\"w-full max-w-md\") {\n    ui.text(\"Profile\", \"text-base font-semibold text-gray-900 dark:text-white\")\n    ui.text(\"This information will be displayed publicly.\", \"mt-1 text-sm/6 text-gray-600 dark:text-gray-400\")\n    if ui.div(\"mt-6 flex flex-col gap-2\") {\n        ui.text(\"Email address\", \"text-sm/6 font-medium text-gray-900 dark:text-white\")\n        ui.text_input(&state.email, \"focus:ring-violet-600 sm:text-sm/6\", \"you@example.com\")\n    }\n    if ui.div(\"mt-6 flex items-center justify-between\") {\n        if ui.div(\"flex flex-col\") {\n            ui.text(\"Available to hire\", \"text-sm/6 font-medium text-gray-900 dark:text-white\")\n            ui.text(\"Nulla amet tempus sit accumsan.\", \"text-sm text-gray-500 dark:text-gray-400\")\n        }\n        ui.toggle(&state.toggle, \"\", \"accent-violet-600\")\n    }\n    if ui.div(\"mt-8 flex justify-end gap-3\") {\n        ui.button(\"Cancel\", \"rounded-md px-3 py-2 text-sm font-semibold text-gray-900 hover:bg-gray-50 dark:text-white dark:hover:bg-white/5\")\n        ui.button(\"Save\", \"rounded-md bg-violet-600 px-3 py-2 text-sm font-semibold text-white shadow-xs hover:bg-violet-500\")\n    }\n}",
      "rect": [
       356.0,
       1304.0,
       608.0,
-      344.0
+      348.0
      ],
      "size": [
       608.0,
-      344.0
+      348.0
      ]
     },
     {
@@ -1743,7 +1753,7 @@
      "code": "if ui.div(\"w-full\") {\n    if ui.div(\"flex gap-8 border-b border-gray-200 dark:border-white/10\") {\n        for label, i in ([]string{\"My Account\", \"Company\", \"Team Members\", \"Billing\"}) {\n            ui.key(label)\n            if ui.button(label, \"-mb-px border-b-2 border-transparent px-1 py-3 text-sm font-medium text-gray-500 transition-colors hover:border-gray-300 hover:text-gray-700 aria-selected:border-violet-500 aria-selected:text-violet-600 dark:text-gray-400 dark:hover:text-gray-200 dark:aria-selected:text-violet-400\", state.tab == i ? {.Selected} : {}) {\n                state.tab = i\n            }\n        }\n    }\n    ui.text(fmt.tprintf(\"Content for tab %d.\", state.tab + 1), \"pt-4 text-sm text-gray-600 dark:text-gray-400\")\n}",
      "rect": [
       356.0,
-      2264.0,
+      2268.0,
       608.0,
       146.0
      ],
@@ -1761,7 +1771,7 @@
      "code": "if ui.div(\"w-full divide-y divide-gray-100 dark:divide-white/5\") {\n    people := [?][3]string{{\"Leslie Alexander\", \"Co-Founder / CEO\", \"violet\"}, {\"Michael Foster\", \"Co-Founder / CTO\", \"sky\"}, {\"Dries Vincent\", \"Business Relations\", \"emerald\"}, {\"Lindsay Walton\", \"Front-end Developer\", \"pink\"}}\n    for p, i in people {\n        ui.key(i)\n        if ui.div(\"flex items-center justify-between gap-x-6 py-4\") {\n            if ui.div(\"flex min-w-0 gap-x-4\") {\n                ui.text(p[0][:1], fmt.tprintf(\"flex size-11 shrink-0 items-center justify-center rounded-full bg-%s-100 text-sm font-semibold text-%s-700 dark:bg-%s-500/20 dark:text-%s-300\", p[2], p[2], p[2], p[2]))\n                if ui.div(\"min-w-0 flex-auto\") {\n                    ui.text(p[0], \"text-sm/6 font-semibold text-gray-900 dark:text-white\")\n                    ui.text(p[1], \"mt-0.5 truncate text-xs/5 text-gray-500 dark:text-gray-400\")\n                }\n            }\n            ui.button(\"View\", \"rounded-full bg-white px-2.5 py-1 text-xs font-semibold text-gray-900 shadow-xs inset-ring inset-ring-gray-300 hover:bg-gray-50 dark:bg-white/10 dark:text-white dark:inset-ring-white/5 dark:hover:bg-white/20\")\n        }\n    }\n}",
      "rect": [
       356.0,
-      2834.0,
+      2838.0,
       608.0,
       363.0
      ],
@@ -1779,7 +1789,7 @@
      "code": "if ui.div(\"w-full max-w-xs rounded-3xl bg-gray-950 p-8 shadow-2xl ring-1 ring-gray-900/10 dark:bg-white/5 dark:ring-white/10\") {\n    ui.text(\"Enterprise\", \"text-base/7 font-semibold text-violet-400\")\n    if ui.p(\"mt-4 flex items-baseline\") {\n        ui.span(\"$99\", \"text-5xl font-semibold tracking-tight text-white\")\n        ui.span(\" /month\", \"text-base text-gray-400\")\n    }\n    ui.text(\"Dedicated support and infrastructure for your company.\", \"mt-6 text-base/7 text-gray-300\")\n    if ui.div(\"mt-8 flex flex-col gap-3\") {\n        for f in ([]string{\"Unlimited products\", \"Advanced analytics\", \"Custom integrations\"}) {\n            ui.key(f)\n            if ui.div(\"flex gap-3\") {\n                ui.icon(IC.check, \"size-5 shrink-0 text-violet-400\")\n                ui.text(f, \"text-sm/6 text-gray-300\")\n            }\n        }\n    }\n    ui.button(\"Get started today\", \"mt-8 block rounded-md bg-violet-500 px-3.5 py-2.5 text-center text-sm font-semibold text-white shadow-xs transition-colors hover:bg-violet-400\")\n}",
      "rect": [
       356.0,
-      3741.0,
+      3745.0,
       608.0,
       516.0
      ],
@@ -1797,7 +1807,7 @@
      "code": "if ui.div(\"flex w-full max-w-sm gap-3 rounded-lg bg-white p-4 shadow-lg ring-1 ring-black/5 dark:bg-gray-800 dark:ring-white/10\") {\n    ui.icon(IC.check_circle, \"size-6 shrink-0 text-green-400\")\n    if ui.div(\"flex-1\") {\n        ui.text(\"Successfully saved!\", \"text-sm font-medium text-gray-900 dark:text-white\")\n        ui.text(\"Anyone with a link can now view this file.\", \"mt-1 text-sm text-gray-500 dark:text-gray-400\")\n    }\n    ui.icon(IC.x_mark, \"size-5 shrink-0 text-gray-400\")\n}",
      "rect": [
       356.0,
-      4849.0,
+      4853.0,
       608.0,
       140.0
      ],
@@ -1816,10 +1826,10 @@
     },
     {
      "kind": "Example",
-     "code": "if ui.div(\"flex items-center gap-4\") {\n    if ui.button_box(\"flex size-9 items-center justify-center rounded-full bg-gray-100 text-gray-700 transition-colors hover:bg-gray-200 active:scale-95 dark:bg-white/10 dark:text-white dark:hover:bg-white/15\") {\n        ui.icon(IC.minus, \"size-4\")\n        if ui.clicked() {\n            state.counter -= 1\n        }\n    }\n    ui.text(fmt.tprintf(\"%d\", state.counter), \"w-12 text-center text-3xl font-semibold tabular-nums text-gray-950 dark:text-white\")\n    if ui.button_box(\"flex size-9 items-center justify-center rounded-full bg-violet-600 text-white transition-colors hover:bg-violet-500 active:scale-95\") {\n        ui.icon(IC.plus, \"size-4\")\n        if ui.clicked() {\n            state.counter += 1\n        }\n    }\n}",
+     "code": "if ui.div(\"flex items-center gap-4\") {\n    if ui.div(\"flex size-9 cursor-pointer items-center justify-center rounded-full bg-gray-100 text-gray-700 transition-colors hover:bg-gray-200 active:scale-95 dark:bg-white/10 dark:text-white dark:hover:bg-white/15\", {.Focusable}) {\n        ui.icon(IC.minus, \"size-4\")\n        if ui.clicked() {\n            state.counter -= 1\n        }\n    }\n    ui.text(fmt.tprintf(\"%d\", state.counter), \"w-12 text-center text-3xl font-semibold tabular-nums text-gray-950 dark:text-white\")\n    if ui.div(\"flex size-9 cursor-pointer items-center justify-center rounded-full bg-violet-600 text-white transition-colors hover:bg-violet-500 active:scale-95\", {.Focusable}) {\n        ui.icon(IC.plus, \"size-4\")\n        if ui.clicked() {\n            state.counter += 1\n        }\n    }\n}",
      "rect": [
       356.0,
-      5385.0,
+      5389.0,
       608.0,
       100.0
      ],
@@ -1894,6 +1904,486 @@
   },
   {
    "ok": true,
+   "slug": "elements",
+   "title": "Elements",
+   "group": "Core concepts",
+   "desc": "The core immediate-mode primitives: containers, leaf boxes, text runs, buttons, icons, images, and interaction queries.",
+   "content_bottom": 5473.0,
+   "blocks": [
+    {
+     "kind": "Para",
+     "text": "The core immediate-mode primitives: containers, leaf boxes, text runs, buttons, icons, images, and interaction queries."
+    },
+    {
+     "kind": "Para",
+     "text": "Every screen in vinland-ui is built from a small set of immediate-mode primitives. Layout containers start unstyled and invisible until you pass utility classes; interaction is queried inline with `ui.clicked()`, `ui.hovered()`, and friends."
+    },
+    {
+     "kind": "Table",
+     "rows": [
+      [
+       "if ui.div(class, flags) { ... }",
+       "box container; closes automatically at the end of the if block"
+      ],
+      [
+       "ui.open(class, flags) / ui.close()",
+       "manual container scope for helpers that open on behalf of a caller"
+      ],
+      [
+       "ui.el(class, flags)",
+       "leaf box with no children: dividers, swatches, bars, spacers"
+      ],
+      [
+       "ui.text(str, class, flags)",
+       "single-run text element"
+      ],
+      [
+       "if ui.p(class) { ui.span(str, class) ... }",
+       "paragraph container with styled inline runs"
+      ],
+      [
+       "ui.icon(handle, class, flags)",
+       "vector icon rasterized at physical pixel density"
+      ],
+      [
+       "ui.image(img, class, flags)",
+       "raster or external GPU image"
+      ],
+      [
+       "ui.button(label, class, flags) -> bool",
+       "focusable text button; returns true on click, Enter, or Space"
+      ],
+      [
+       "ui.canvas(class, draw_proc, data)",
+       "laid-out box drawn with vector primitives"
+      ]
+     ]
+    },
+    {
+     "kind": "H2",
+     "text": "Containers and leaf boxes"
+    },
+    {
+     "kind": "Para",
+     "text": "Use `if ui.div(...)` for containers that hold children and `ui.el(...)` for childless boxes such as status dots, dividers, and progress bars."
+    },
+    {
+     "kind": "Example",
+     "code": "if ui.div(\"w-full max-w-sm rounded-xl bg-white p-5 shadow-md ring-1 ring-gray-950/5 dark:bg-gray-900 dark:ring-white/10\") {\n    if ui.div(\"flex items-center gap-3\") {\n        ui.el(\"size-2.5 shrink-0 rounded-full bg-emerald-500\")\n        ui.text(\"Build pipeline\", \"text-sm font-semibold text-gray-950 dark:text-white\")\n        ui.text(\"Ready\", \"ml-auto rounded-full bg-emerald-50 px-2 py-0.5 font-mono text-xs font-medium text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300\")\n    }\n    ui.el(\"my-4 h-px bg-gray-950/5 dark:bg-white/10\")\n    if ui.div(\"h-2 w-full overflow-hidden rounded-full bg-gray-100 dark:bg-white/10\") {\n        ui.el(\"h-full w-3/4 rounded-full bg-violet-500\")\n    }\n}",
+     "rect": [
+      356.0,
+      1142.0,
+      608.0,
+      165.0
+     ],
+     "size": [
+      608.0,
+      165.0
+     ]
+    },
+    {
+     "kind": "H2",
+     "text": "Text and inline runs"
+    },
+    {
+     "kind": "Para",
+     "text": "`ui.text` draws a standalone block of text. When words inside one sentence need different weights, colors, or inline code chips, wrap `ui.span` calls inside `if ui.p(...)`."
+    },
+    {
+     "kind": "Example",
+     "code": "if ui.div(\"max-w-md\") {\n    if ui.p(\"text-sm/6 text-gray-600 dark:text-gray-300\") {\n        ui.span(\"Wrap inline runs inside \")\n        ui.span(\"ui.p\", \"rounded bg-gray-100 px-1.5 py-0.5 font-mono text-xs font-medium text-gray-950 dark:bg-white/10 dark:text-white\")\n        ui.span(\" so bold words, \")\n        ui.span(\"colored highlights\", \"font-semibold text-violet-600 dark:text-violet-400\")\n        ui.span(\", and inline code flow together on the same baseline.\")\n    }\n}",
+     "rect": [
+      356.0,
+      1831.0,
+      608.0,
+      112.0
+     ],
+     "size": [
+      608.0,
+      112.0
+     ]
+    },
+    {
+     "kind": "H2",
+     "text": "Buttons and clickable containers"
+    },
+    {
+     "kind": "Para",
+     "text": "Use `ui.button` for text buttons. For rich clickable cards or icon buttons, pass `{.Focusable}` and `cursor-pointer` to `ui.div` and check `ui.clicked()`."
+    },
+    {
+     "kind": "Example",
+     "code": "if ui.div(\"flex flex-wrap items-center gap-4\") {\n    if ui.button(\"Deploy\", \"rounded-lg bg-violet-600 px-4 py-2 text-sm font-semibold text-white shadow-xs transition hover:bg-violet-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-600\") {\n        s.demo.el_clicks += 1\n    }\n    if ui.div(\"group flex cursor-pointer items-center gap-3 rounded-xl bg-white px-4 py-3 ring-1 ring-gray-950/10 transition hover:ring-violet-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-600 dark:bg-white/5 dark:ring-white/15\", {.Focusable}) {\n        ui.icon(IC.sparkles, \"size-5 text-violet-600 transition-transform group-hover:scale-110 dark:text-violet-400\")\n        if ui.div() {\n            ui.text(\"Clickable container\", \"text-sm font-semibold text-gray-950 dark:text-white\")\n            ui.text(fmt.tprintf(\"Activated %d times\", s.demo.el_clicks), \"text-xs text-gray-500 dark:text-gray-400\")\n        }\n        if ui.clicked() {\n            s.demo.el_clicks += 1\n        }\n    }\n}",
+     "rect": [
+      356.0,
+      2391.0,
+      608.0,
+      124.0
+     ],
+     "size": [
+      608.0,
+      124.0
+     ]
+    },
+    {
+     "kind": "H2",
+     "text": "Icons and images"
+    },
+    {
+     "kind": "Para",
+     "text": "Icons are SVG paths registered once and rasterized cleanly at any scale; images support `object-cover`, `object-contain`, and `object-fill`."
+    },
+    {
+     "kind": "Example",
+     "code": "if ui.div(\"flex items-center gap-6\") {\n    if ui.div(\"flex items-center gap-3\") {\n        ui.icon(IC.bolt, \"size-6 text-amber-500\")\n        ui.icon(IC.heart, \"size-6 text-rose-500\")\n        ui.icon(IC.check_circle, \"size-6 text-emerald-500\")\n    }\n    ui.image(DEMO_IMAGE, \"h-16 w-28 rounded-lg object-cover ring-1 ring-gray-950/10 dark:ring-white/10\")\n}",
+     "rect": [
+      356.0,
+      3107.0,
+      608.0,
+      128.0
+     ],
+     "size": [
+      608.0,
+      128.0
+     ]
+    },
+    {
+     "kind": "H2",
+     "text": "Interaction queries"
+    },
+    {
+     "kind": "Para",
+     "text": "Query interaction on the innermost open element, or use the `last_*` variants immediately after a leaf call."
+    },
+    {
+     "kind": "Table",
+     "rows": [
+      [
+       "ui.clicked() / ui.last_clicked()",
+       "true on left-click release over the element (or Space/Enter when focused)"
+      ],
+      [
+       "ui.clicked_self()",
+       "true only when this element itself was the topmost hit (ideal for modal backdrops)"
+      ],
+      [
+       "ui.hovered() / ui.last_hovered()",
+       "true while the pointer is inside the element or its descendants"
+      ],
+      [
+       "ui.active()",
+       "true while the left mouse button is pressed on the element"
+      ],
+      [
+       "ui.focused()",
+       "true while the element holds keyboard focus"
+      ],
+      [
+       "ui.double_clicked() / ui.right_clicked()",
+       "true on double-click or right-click release"
+      ],
+      [
+       "ui.last() / ui.last_style()",
+       "returns the node or mutable Style of the most recently created element"
+      ]
+     ]
+    },
+    {
+     "kind": "H2",
+     "text": "Element flags"
+    },
+    {
+     "kind": "Para",
+     "text": "Pass `Elem_Flags` to drive CSS-style variants and widget modes."
+    },
+    {
+     "kind": "Table",
+     "rows": [
+      [
+       ".Selected",
+       "lights up aria-selected: utilities"
+      ],
+      [
+       ".Checked",
+       "lights up checked: utilities"
+      ],
+      [
+       ".Disabled",
+       "lights up disabled:, blocks pointer/focus/input"
+      ],
+      [
+       ".Open",
+       "lights up open: utilities"
+      ],
+      [
+       ".Focusable",
+       "adds the element to Tab focus order and enables Space/Enter activation"
+      ],
+      [
+       ".No_Hit",
+       "ignores pointer hit-testing (same as pointer-events-none)"
+      ],
+      [
+       ".Password",
+       "masks text_input glyphs with bullets and blocks clipboard copy/cut"
+      ],
+      [
+       ".Unstyled",
+       "opts out of default theme chrome on form controls"
+      ]
+     ]
+    },
+    {
+     "kind": "H2",
+     "text": "Identity and persistent state"
+    },
+    {
+     "kind": "Para",
+     "text": "Elements are keyed automatically by source location and call occurrence. When items reorder or a helper is called in a loop, pin identity with `ui.key` or `ui.push_id` / `ui.pop_id`, and attach per-element persistent state with `ui.remember`."
+    },
+    {
+     "kind": "Code",
+     "code": "for item in items {\n    ui.key(item.id)\n    if ui.div(\"flex items-center justify-between px-3 py-2\", {.Focusable}) {\n        ui.text(item.name)\n        if ui.clicked() { selected = item.id }\n    }\n}"
+    }
+   ]
+  },
+  {
+   "ok": true,
+   "slug": "forms",
+   "title": "Forms & inputs",
+   "group": "Core concepts",
+   "desc": "Theme-aware text inputs, checkboxes, radios, toggles, and sliders with desktop keyboard and pointer interactions.",
+   "content_bottom": 6839.0,
+   "blocks": [
+    {
+     "kind": "Para",
+     "text": "Theme-aware text inputs, checkboxes, radios, toggles, and sliders with desktop keyboard and pointer interactions."
+    },
+    {
+     "kind": "Para",
+     "text": "Form controls (`ui.text_input`, `ui.checkbox`, `ui.radio`, `ui.toggle`, and `ui.slider`) ship with clean, theme-aware defaults and full desktop interaction out of the box. Override any part with utility classes, or pass `{.Unstyled}` when building completely custom chrome."
+    },
+    {
+     "kind": "Table",
+     "rows": [
+      [
+       "ui.text_input(&buf, class, placeholder, flags)",
+       "single-line field editing a [dynamic]u8; returns {id, changed, submitted, focused}"
+      ],
+      [
+       "ui.checkbox(&val, label, class, flags)",
+       "toggles *val on click/Space/Enter; returns changed: bool"
+      ],
+      [
+       "ui.radio(&val, option, label, class, flags)",
+       "selects option into *val; returns changed: bool"
+      ],
+      [
+       "ui.toggle(&val, label, class, flags)",
+       "pill switch toggling *val; returns changed: bool"
+      ],
+      [
+       "ui.slider(&val, lo, hi, class, fill, thumb, step, flags)",
+       "horizontal slider with drag and arrow/Home/End keys"
+      ]
+     ]
+    },
+    {
+     "kind": "H2",
+     "text": "Text inputs out of the box"
+    },
+    {
+     "kind": "Para",
+     "text": "With an empty or minimal class string, `ui.text_input` reads your theme's `surface`, `border`, `ink`, `ink-muted`, and `accent` tokens. Pass `{.Password}` to mask characters or `{.Disabled}` to lock the field."
+    },
+    {
+     "kind": "Example",
+     "code": "if ui.div(\"flex w-full max-w-sm flex-col gap-3\") {\n    ui.text_input(&s.demo.form_name, \"w-full\", \"Full name\")\n    ui.text_input(&s.demo.form_pass, \"w-full\", \"Password\", {.Password})\n    ui.text_input(&s.demo.form_disabled, \"w-full\", \"Disabled\", {.Disabled})\n}",
+     "rect": [
+      356.0,
+      994.0,
+      608.0,
+      196.0
+     ],
+     "size": [
+      608.0,
+      196.0
+     ]
+    },
+    {
+     "kind": "H2",
+     "text": "Customizing text inputs"
+    },
+    {
+     "kind": "Para",
+     "text": "Layer Tailwind utilities on top of the defaults (`caret-*`, `selection:bg-*`, `focus:ring-*`, `border-*`), or pass `{.Unstyled}` inside a custom wrapper for leading icons and command bars."
+    },
+    {
+     "kind": "Example",
+     "code": "if ui.div(\"flex w-full max-w-sm flex-col gap-3\") {\n    ui.text_input(&s.demo.form_custom, \"w-full caret-pink-500 selection:bg-pink-500/25 focus:ring-pink-500\", \"Custom caret & selection\u2026\")\n    ui.text_input(&s.demo.form_border, \"w-full border-2 border-gray-300 focus:border-emerald-500 dark:border-white/15\", \"Border-only override\")\n    if ui.div(\"flex items-center gap-2.5 rounded-full bg-gray-100 px-3.5 py-2 ring-1 ring-gray-950/10 focus-within:ring-2 focus-within:ring-violet-500 dark:bg-white/5 dark:ring-white/15\") {\n        ui.icon(IC.magnifying_glass, \"size-4 shrink-0 text-gray-400\")\n        ui.text_input(&s.demo.form_search, \"min-w-0 flex-1 text-sm text-ink placeholder:text-gray-400\", \"Search with {.Unstyled}\u2026\", {.Unstyled})\n    }\n}",
+     "rect": [
+      356.0,
+      1570.0,
+      608.0,
+      200.0
+     ],
+     "size": [
+      608.0,
+      200.0
+     ]
+    },
+    {
+     "kind": "H2",
+     "text": "Checkboxes, radios and toggles"
+    },
+    {
+     "kind": "Para",
+     "text": "Boolean and choice controls work with zero classes and honor `accent-<color>` for custom highlight colors."
+    },
+    {
+     "kind": "Example",
+     "code": "if ui.div(\"grid w-full max-w-md grid-cols-1 gap-6 sm:grid-cols-2\") {\n    if ui.div(\"flex flex-col gap-3\") {\n        ui.checkbox(&s.demo.form_agree, \"Accept terms\")\n        ui.checkbox(&s.demo.checked[3], \"Emerald accent\", \"accent-emerald-500\")\n        ui.toggle(&s.demo.form_notify, \"Email alerts\", \"accent-sky-500\")\n        ui.checkbox(&s.demo.checked[0], \"Disabled option\", \"\", {.Disabled})\n    }\n    if ui.div(\"flex flex-col gap-3\") {\n        for label, i in ([]string{\"Starter\", \"Pro\", \"Studio\"}) {\n            ui.key(label)\n            ui.radio(&s.demo.form_plan, i, label, \"accent-violet-500\")\n        }\n    }\n}",
+     "rect": [
+      356.0,
+      2194.0,
+      608.0,
+      184.0
+     ],
+     "size": [
+      608.0,
+      184.0
+     ]
+    },
+    {
+     "kind": "H2",
+     "text": "Sliders"
+    },
+    {
+     "kind": "Para",
+     "text": "`ui.slider` draws a theme-styled track, fill, and thumb automatically when you omit the per-part classes, and still accepts custom track, fill, and thumb classes whenever needed."
+    },
+    {
+     "kind": "Example",
+     "code": "if ui.div(\"flex w-full max-w-sm flex-col gap-4\") {\n    if ui.div(\"flex flex-col gap-1.5\") {\n        ui.text(fmt.tprintf(\"Default theme slider: %.0f%%\", s.demo.form_slider), \"text-xs font-medium text-gray-600 dark:text-gray-400\")\n        ui.slider(&s.demo.form_slider, 0, 100, step = 1)\n    }\n    if ui.div(\"flex flex-col gap-1.5\") {\n        ui.text(fmt.tprintf(\"Custom styled slider: %.0f\", s.demo.slider), \"text-xs font-medium text-gray-600 dark:text-gray-400\")\n        ui.slider(&s.demo.slider, 0, 100, \"h-2 rounded-full bg-gray-200 dark:bg-white/10\", \"rounded-full bg-emerald-500\", \"size-4 rounded-full bg-white shadow ring-2 ring-emerald-500\", 1)\n    }\n}",
+     "rect": [
+      356.0,
+      2974.0,
+      608.0,
+      138.0
+     ],
+     "size": [
+      608.0,
+      138.0
+     ]
+    },
+    {
+     "kind": "H2",
+     "text": "Complete interactive form"
+    },
+    {
+     "kind": "Para",
+     "text": "Press `Tab` / `Shift+Tab` to move between controls, type and select text, or press `Enter` inside a text input to submit."
+    },
+    {
+     "kind": "Example",
+     "code": "if ui.div(\"w-full max-w-md rounded-xl bg-white p-6 shadow-sm ring-1 ring-gray-950/10 dark:bg-gray-900 dark:ring-white/10\") {\n    ui.text(\"Project settings\", \"text-base font-semibold text-gray-950 dark:text-white\")\n    ui.text(\"Configure workspace defaults and notifications.\", \"mt-1 text-sm text-gray-500 dark:text-gray-400\")\n    submit := false\n    if ui.div(\"mt-5 flex flex-col gap-4\") {\n        if ui.div(\"flex flex-col gap-1.5\") {\n            ui.text(\"Project name\", \"text-sm font-medium text-gray-900 dark:text-gray-100\")\n            if ui.text_input(&s.demo.form_project, \"w-full\", \"e.g. synth-tracker\").submitted {\n                submit = true\n            }\n        }\n        if ui.div(\"flex flex-col gap-1.5\") {\n            ui.text(\"Maintainer email\", \"text-sm font-medium text-gray-900 dark:text-gray-100\")\n            if ui.text_input(&s.demo.form_email, \"w-full\", \"you@studio.dev\").submitted {\n                submit = true\n            }\n        }\n        if ui.div(\"flex items-center justify-between pt-1\") {\n            ui.toggle(&s.demo.form_notify, \"Release alerts\")\n            ui.checkbox(&s.demo.form_agree, \"Public listing\")\n        }\n        if ui.div(\"flex flex-col gap-2\") {\n            ui.text(fmt.tprintf(\"Quality preset: %.0f%%\", s.demo.form_slider), \"text-sm font-medium text-gray-900 dark:text-gray-100\")\n            ui.slider(&s.demo.form_slider, 0, 100, step = 5)\n        }\n    }\n    if s.demo.form_saved != \"\" {\n        ui.text(s.demo.form_saved, \"mt-4 rounded-md bg-emerald-50 px-3 py-2 text-xs font-medium text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300\")\n    }\n    if ui.div(\"mt-6 flex justify-end gap-2\") {\n        if ui.button(\"Reset\", \"rounded-md px-3 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-white/10\") {\n            clear(&s.demo.form_project)\n            clear(&s.demo.form_email)\n            delete(s.demo.form_saved)\n            s.demo.form_saved = \"\"\n        }\n        if ui.button(\"Save changes\", \"rounded-md bg-violet-600 px-3.5 py-2 text-sm font-semibold text-white shadow-xs hover:bg-violet-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-600\") {\n            submit = true\n        }\n    }\n    if submit {\n        delete(s.demo.form_saved)\n        name := strings.trim_space(string(s.demo.form_project[:]))\n        if name == \"\" {\n            name = \"Untitled\"\n        }\n        s.demo.form_saved = fmt.aprintf(\"Saved '%s' (quality %.0f%%)\", name, s.demo.form_slider)\n    }\n}",
+     "rect": [
+      356.0,
+      3584.0,
+      608.0,
+      474.0
+     ],
+     "size": [
+      608.0,
+      474.0
+     ]
+    },
+    {
+     "kind": "H2",
+     "text": "Built-in interactions"
+    },
+    {
+     "kind": "Para",
+     "text": "Every `ui.text_input` and form control includes desktop keyboard and pointer behavior without extra app code."
+    },
+    {
+     "kind": "Table",
+     "rows": [
+      [
+       "Click / Drag / Shift+Click",
+       "places caret at nearest glyph boundary and drags horizontal selection with auto-scroll"
+      ],
+      [
+       "Double-click / Triple-click",
+       "selects the word under the pointer / selects the entire field"
+      ],
+      [
+       "Ctrl/Alt + Left / Right / Backspace / Delete",
+       "jumps or deletes across word and path/punctuation boundaries"
+      ],
+      [
+       "Home / End / Cmd+Left / Cmd+Right",
+       "jumps to start or end of line (extend with Shift)"
+      ],
+      [
+       "Ctrl/Cmd + A / C / X / V",
+       "select all, copy, cut, and single-line sanitized paste"
+      ],
+      [
+       "Ctrl/Cmd + Z / Shift+Z / Y",
+       "32-step undo and redo with coalesced typing runs"
+      ],
+      [
+       "Tab / Shift+Tab",
+       "moves focus in order, selects text on entry, and stays trapped inside fixed modals"
+      ]
+     ]
+    },
+    {
+     "kind": "H2",
+     "text": "Theme tokens for forms"
+    },
+    {
+     "kind": "Para",
+     "text": "Define any of these semantic tokens on `ctx.theme` and all default form controls adapt automatically in both light and dark schemes."
+    },
+    {
+     "kind": "Table",
+     "rows": [
+      [
+       "accent",
+       "focused input ring, caret, checked/active fills, slider progress"
+      ],
+      [
+       "surface",
+       "input, checkbox, and radio background fill"
+      ],
+      [
+       "border / rule-strong",
+       "resting border ring on inputs, checkboxes, and radios"
+      ],
+      [
+       "ink",
+       "typed text and control labels"
+      ],
+      [
+       "ink-muted / ink-dim",
+       "placeholder text color"
+      ],
+      [
+       "surface-hi",
+       "off-state toggle and slider track background"
+      ],
+      [
+       "selection",
+       "optional override for text selection highlight (defaults to translucent accent)"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "ok": true,
    "slug": "states",
    "title": "Hover, focus and other states",
    "group": "Core concepts",
@@ -1932,7 +2422,7 @@
     },
     {
      "kind": "Example",
-     "code": "if ui.button_box(\"group block w-full max-w-xs rounded-lg bg-white p-6 shadow-lg ring-1 ring-gray-900/5 transition hover:bg-sky-500 hover:ring-sky-500 dark:bg-white/5 dark:ring-white/10\") {\n    if ui.div(\"flex items-center gap-3\") {\n        ui.icon(IC.bolt, \"size-6 text-sky-500 group-hover:text-white\")\n        ui.text(\"New project\", \"text-sm font-semibold text-gray-900 group-hover:text-white dark:text-white\")\n    }\n    ui.text(\"Create a new project from a variety of starting templates.\", \"mt-2 text-sm text-gray-500 group-hover:text-white dark:text-gray-400\")\n}",
+     "code": "if ui.div(\"group block w-full max-w-xs cursor-pointer rounded-lg bg-white p-6 shadow-lg ring-1 ring-gray-900/5 transition hover:bg-sky-500 hover:ring-sky-500 dark:bg-white/5 dark:ring-white/10\", {.Focusable}) {\n    if ui.div(\"flex items-center gap-3\") {\n        ui.icon(IC.bolt, \"size-6 text-sky-500 group-hover:text-white\")\n        ui.text(\"New project\", \"text-sm font-semibold text-gray-900 group-hover:text-white dark:text-white\")\n    }\n    ui.text(\"Create a new project from a variety of starting templates.\", \"mt-2 text-sm text-gray-500 group-hover:text-white dark:text-gray-400\")\n}",
      "rect": [
       356.0,
       648.0,
@@ -2112,7 +2602,7 @@
     },
     {
      "kind": "Example",
-     "code": "if ui.div(\"flex flex-wrap justify-center gap-3\") {\n    for fam in ([]string{\"violet\", \"sky\", \"emerald\", \"rose\", \"amber\"}) {\n        ui.key(fam)\n        if ui.button_box(\"flex items-center gap-2 rounded-full py-1.5 pr-4 pl-2 text-sm font-medium text-gray-700 ring-1 ring-gray-950/10 hover:bg-gray-50 dark:text-gray-200 dark:ring-white/15 dark:hover:bg-white/5\") {\n            ui.el(fmt.tprintf(\"size-5 rounded-full bg-%s-500\", fam))\n            ui.text(fam)\n            if ui.clicked() {\n                t := ui.theme()\n                ui.theme_set_color(t, \"accent\", t.colors[fmt.tprintf(\"%s-600\", fam)].light, t.colors[fmt.tprintf(\"%s-400\", fam)].light)\n                ui.theme_set_color(t, \"accent-soft\", ui.with_alpha(t.colors[fmt.tprintf(\"%s-500\", fam)].light, 0.1), ui.with_alpha(t.colors[fmt.tprintf(\"%s-400\", fam)].light, 0.15))\n            }\n        }\n    }\n}",
+     "code": "if ui.div(\"flex flex-wrap justify-center gap-3\") {\n    for fam in ([]string{\"violet\", \"sky\", \"emerald\", \"rose\", \"amber\"}) {\n        ui.key(fam)\n        if ui.div(\"flex cursor-pointer items-center gap-2 rounded-full py-1.5 pr-4 pl-2 text-sm font-medium text-gray-700 ring-1 ring-gray-950/10 hover:bg-gray-50 dark:text-gray-200 dark:ring-white/15 dark:hover:bg-white/5\", {.Focusable}) {\n            ui.el(fmt.tprintf(\"size-5 rounded-full bg-%s-500\", fam))\n            ui.text(fam)\n            if ui.clicked() {\n                t := ui.theme()\n                ui.theme_set_color(t, \"accent\", t.colors[fmt.tprintf(\"%s-600\", fam)].light, t.colors[fmt.tprintf(\"%s-400\", fam)].light)\n                ui.theme_set_color(t, \"accent-soft\", ui.with_alpha(t.colors[fmt.tprintf(\"%s-500\", fam)].light, 0.1), ui.with_alpha(t.colors[fmt.tprintf(\"%s-400\", fam)].light, 0.15))\n            }\n        }\n    }\n}",
      "rect": [
       356.0,
       1332.0,
@@ -2472,7 +2962,7 @@
     },
     {
      "kind": "Example",
-     "code": "if ui.div(\"relative h-[420px] w-full overflow-hidden bg-[#0a0d0c]\") {\n    // battlefield stand-in\n    ui.el(\"absolute inset-0 bg-radial from-[#5f8a3a] via-[#2b4420] to-[#0a0d0c]\")\n    // top cartouche\n    if ui.div(\"absolute top-0 left-1/2 -translate-x-1/2 flex items-center gap-5 whitespace-nowrap rounded-b-xl corner-b-bevel bg-[#16130f] px-6 py-1.5 font-game text-sm font-bold uppercase tracking-widest text-[#cfd3d6] ring-2 ring-[#b08a4a]\") {\n        ui.text(\"Through the Woods\", \"text-[#e3c98a]\")\n        ui.text(\"Waypoint 0 / 8\", \"tabular-nums\")\n        ui.text(\"Fog 97.9%\", \"tabular-nums\")\n    }\n    // console band\n    if ui.div(\"absolute inset-x-0 bottom-0 h-[188px] bg-linear-to-b from-[#e3c98a] via-[#b08a4a] to-[#6e5428] bg-tex-hammered bg-tile-96 pt-2.5\") {\n        ui.el(\"absolute inset-x-0 top-[10px] h-4 bg-[#cfd3d6]/70 bg-tex-interlace bg-tile-16\")\n        if ui.div(\"mt-4 flex h-[162px] items-center gap-4 bg-[#16130f] px-4 inset-shadow-sm inset-shadow-black/80\") {\n            // minimap roundel\n            if ui.div(\"size-[112px] shrink-0 rounded-full bg-[#b08a4a] bg-tex-hammered p-1.5 ring-2 ring-[#cfd3d6] shadow-lg shadow-black/60\") {\n                ui.canvas(\"size-full rounded-full bg-[#14200f] overflow-hidden\", minimap_demo)\n            }\n            // portrait roundel + vitals\n            if ui.div(\"flex min-w-0 grow items-center gap-4\") {\n                if ui.div(\"size-[72px] shrink-0 rounded-full bg-[#b08a4a] bg-tex-hammered p-1 ring-2 ring-[#6e5428]\") {\n                    if ui.div(\"flex size-full items-center justify-center rounded-full bg-radial from-[#3d63b0] to-[#1b2f5c]\") {\n                        ui.icon(GI.helm, \"size-9 text-[#e3c98a]\")\n                    }\n                }\n                if ui.div(\"flex min-w-0 grow flex-col gap-1.5\") {\n                    ui.text(\"Hero \u00b7 Emir's Vanguard\", \"truncate font-game text-xs font-bold uppercase tracking-widest text-[#cfd3d6]\")\n                    ui.text(\"Liiroy, the Bold\", \"truncate font-display text-xl font-bold text-[#e3c98a]\")\n                    if ui.div(\"h-3.5 rounded-full bg-[#2a0f0c] p-0.5 ring-2 ring-[#b08a4a]\") {\n                        ui.el(\"h-full w-[86%] rounded-full bg-linear-to-b from-[#d0574a] to-[#8f2f22] inset-shadow-xs inset-shadow-white/40\")\n                    }\n                    if ui.div(\"flex gap-3 font-game text-sm font-bold uppercase tracking-wider whitespace-nowrap text-[#cfd3d6]\") {\n                        ui.text(\"HP 430\", \"tabular-nums\")\n                        ui.text(\"ATK 35\", \"tabular-nums\")\n                        ui.text(\"ARM 5\", \"tabular-nums\")\n                        ui.text(\"+4 / s\", \"tabular-nums text-[#9fcf8a]\")\n                    }\n                }\n            }\n            // command medallions\n            if ui.div(\"grid shrink-0 grid-cols-2 gap-x-3 gap-y-1\") {\n                CMDS := [4]string{\"Move\", \"Attack\", \"Patrol\", \"Stop\"}\n                KEYS := [4]string{\"M\", \"A\", \"P\", \"S\"}\n                ics := [4]ui.Icon{GI.move, GI.attack, GI.patrol, GI.stop}\n                for name, i in CMDS {\n                    ui.push_id(i)\n                    armed := G.armed == i\n                    if ui.button_box(\"group flex flex-col items-center gap-0.5\") {\n                        if ui.div(armed ? \"relative flex size-11 items-center justify-center rounded-full bg-radial from-[#fff1c4] via-[#e3c98a] to-[#9b7433] ring-2 ring-[#cfd3d6] shadow-lg shadow-[#e3c98a]/40\" : \"relative flex size-11 items-center justify-center rounded-full bg-radial from-[#3d63b0] to-[#1b2f5c] ring-2 ring-[#b08a4a] transition group-hover:ring-[#e3c98a]\") {\n                            ui.icon(ics[i], armed ? \"size-6 text-[#2a1a08]\" : \"size-6 text-[#cfd3d6]\")\n                            ui.text(KEYS[i], \"absolute -right-1 -bottom-1 rounded-sm corner-bevel bg-[#16130f] px-1 font-game text-[11px] font-extrabold text-[#e3c98a] ring-1 ring-[#b08a4a]\")\n                        }\n                        ui.text(name, armed ? \"font-game text-[11px] font-extrabold uppercase tracking-wider text-[#e3c98a]\" : \"font-game text-[11px] font-bold uppercase tracking-wider text-[#cfd3d6]\")\n                        if ui.clicked() {\n                            G.armed = i\n                        }\n                    }\n                    ui.pop_id()\n                }\n            }\n        }\n    }\n}",
+     "code": "if ui.div(\"relative h-[420px] w-full overflow-hidden bg-[#0a0d0c]\") {\n    // battlefield stand-in\n    ui.el(\"absolute inset-0 bg-radial from-[#5f8a3a] via-[#2b4420] to-[#0a0d0c]\")\n    // top cartouche\n    if ui.div(\"absolute top-0 left-1/2 -translate-x-1/2 flex items-center gap-5 whitespace-nowrap rounded-b-xl corner-b-bevel bg-[#16130f] px-6 py-1.5 font-game text-sm font-bold uppercase tracking-widest text-[#cfd3d6] ring-2 ring-[#b08a4a]\") {\n        ui.text(\"Through the Woods\", \"text-[#e3c98a]\")\n        ui.text(\"Waypoint 0 / 8\", \"tabular-nums\")\n        ui.text(\"Fog 97.9%\", \"tabular-nums\")\n    }\n    // console band\n    if ui.div(\"absolute inset-x-0 bottom-0 h-[188px] bg-linear-to-b from-[#e3c98a] via-[#b08a4a] to-[#6e5428] bg-tex-hammered bg-tile-96 pt-2.5\") {\n        ui.el(\"absolute inset-x-0 top-[10px] h-4 bg-[#cfd3d6]/70 bg-tex-interlace bg-tile-16\")\n        if ui.div(\"mt-4 flex h-[162px] items-center gap-4 bg-[#16130f] px-4 inset-shadow-sm inset-shadow-black/80\") {\n            // minimap roundel\n            if ui.div(\"size-[112px] shrink-0 rounded-full bg-[#b08a4a] bg-tex-hammered p-1.5 ring-2 ring-[#cfd3d6] shadow-lg shadow-black/60\") {\n                ui.canvas(\"size-full rounded-full bg-[#14200f] overflow-hidden\", minimap_demo)\n            }\n            // portrait roundel + vitals\n            if ui.div(\"flex min-w-0 grow items-center gap-4\") {\n                if ui.div(\"size-[72px] shrink-0 rounded-full bg-[#b08a4a] bg-tex-hammered p-1 ring-2 ring-[#6e5428]\") {\n                    if ui.div(\"flex size-full items-center justify-center rounded-full bg-radial from-[#3d63b0] to-[#1b2f5c]\") {\n                        ui.icon(GI.helm, \"size-9 text-[#e3c98a]\")\n                    }\n                }\n                if ui.div(\"flex min-w-0 grow flex-col gap-1.5\") {\n                    ui.text(\"Hero \u00b7 Emir's Vanguard\", \"truncate font-game text-xs font-bold uppercase tracking-widest text-[#cfd3d6]\")\n                    ui.text(\"Liiroy, the Bold\", \"truncate font-display text-xl font-bold text-[#e3c98a]\")\n                    if ui.div(\"h-3.5 rounded-full bg-[#2a0f0c] p-0.5 ring-2 ring-[#b08a4a]\") {\n                        ui.el(\"h-full w-[86%] rounded-full bg-linear-to-b from-[#d0574a] to-[#8f2f22] inset-shadow-xs inset-shadow-white/40\")\n                    }\n                    if ui.div(\"flex gap-3 font-game text-sm font-bold uppercase tracking-wider whitespace-nowrap text-[#cfd3d6]\") {\n                        ui.text(\"HP 430\", \"tabular-nums\")\n                        ui.text(\"ATK 35\", \"tabular-nums\")\n                        ui.text(\"ARM 5\", \"tabular-nums\")\n                        ui.text(\"+4 / s\", \"tabular-nums text-[#9fcf8a]\")\n                    }\n                }\n            }\n            // command medallions\n            if ui.div(\"grid shrink-0 grid-cols-2 gap-x-3 gap-y-1\") {\n                CMDS := [4]string{\"Move\", \"Attack\", \"Patrol\", \"Stop\"}\n                KEYS := [4]string{\"M\", \"A\", \"P\", \"S\"}\n                ics := [4]ui.Icon{GI.move, GI.attack, GI.patrol, GI.stop}\n                for name, i in CMDS {\n                    ui.push_id(i)\n                    armed := G.armed == i\n                    if ui.div(\"group flex cursor-pointer flex-col items-center gap-0.5\", {.Focusable}) {\n                        if ui.div(armed ? \"relative flex size-11 items-center justify-center rounded-full bg-radial from-[#fff1c4] via-[#e3c98a] to-[#9b7433] ring-2 ring-[#cfd3d6] shadow-lg shadow-[#e3c98a]/40\" : \"relative flex size-11 items-center justify-center rounded-full bg-radial from-[#3d63b0] to-[#1b2f5c] ring-2 ring-[#b08a4a] transition group-hover:ring-[#e3c98a]\") {\n                            ui.icon(ics[i], armed ? \"size-6 text-[#2a1a08]\" : \"size-6 text-[#cfd3d6]\")\n                            ui.text(KEYS[i], \"absolute -right-1 -bottom-1 rounded-sm corner-bevel bg-[#16130f] px-1 font-game text-[11px] font-extrabold text-[#e3c98a] ring-1 ring-[#b08a4a]\")\n                        }\n                        ui.text(name, armed ? \"font-game text-[11px] font-extrabold uppercase tracking-wider text-[#e3c98a]\" : \"font-game text-[11px] font-bold uppercase tracking-wider text-[#cfd3d6]\")\n                        if ui.clicked() {\n                            G.armed = i\n                        }\n                    }\n                    ui.pop_id()\n                }\n            }\n        }\n    }\n}",
      "rect": [
       356.0,
       1300.0,
@@ -2560,7 +3050,7 @@
     },
     {
      "kind": "Example",
-     "code": "if ui.div(\"flex items-start gap-8\") {\n    if ui.div(\"grid grid-cols-4 gap-2 rounded-xl corner-bevel bg-[#2a221b] bg-tex-grain p-3 ring-2 ring-[#6e5428]\") {\n        RIMS := [8]string{\"ring-[#6e5428]\", \"ring-[#cfd3d6]\", \"ring-[#3d6fd6]\", \"ring-[#6e5428]\", \"ring-[#e3c98a]\", \"ring-[#6e5428]\", \"ring-[#9b59d0]\", \"ring-[#6e5428]\"}\n        ITEMS := [8]ui.Icon{GI.attack, GI.stop, GI.helm, 0, GI.khatam, GI.scroll, GI.heart, 0}\n        for rim, i in RIMS {\n            ui.push_id(i)\n            sel := G.slot == i\n            if ui.button_box(ui.cx(\"flex size-14 items-center justify-center rounded-md corner-notch bg-[#16130f] inset-shadow-sm inset-shadow-black ring-2\", sel ? \"ring-[#fff1c4] bg-[#3a2c14]\" : rim)) {\n                if ITEMS[i] != 0 {\n                    ui.icon(ITEMS[i], sel ? \"size-8 text-[#fff1c4]\" : \"size-8 text-[#cfd3d6]\")\n                }\n                if ui.clicked() {\n                    G.slot = i\n                }\n            }\n            ui.pop_id()\n        }\n    }\n    if ui.div(\"w-64 rounded-2xl corner-scoop bg-[#e9dcbc] bg-tex-parchment p-5 ring-2 ring-[#6e5428] shadow-xl shadow-black/60\") {\n        ui.text(\"Astrolabe Seal\", \"font-display text-lg font-bold text-[#5a3a12]\")\n        ui.text(\"Relic \u00b7 Unique\", \"font-game text-xs font-bold uppercase tracking-widest text-[#8f2f22]\")\n        ui.el(\"my-3 h-2 bg-[#6e5428]/60 bg-tex-interlace bg-tile-8\")\n        ui.text(\"+2 vision at every kindled waypoint stone. Carried by the Emir's First Captain through the Whispering March.\", \"font-game text-sm/5 font-medium text-[#3b2a16]\")\n    }\n}",
+     "code": "if ui.div(\"flex items-start gap-8\") {\n    if ui.div(\"grid grid-cols-4 gap-2 rounded-xl corner-bevel bg-[#2a221b] bg-tex-grain p-3 ring-2 ring-[#6e5428]\") {\n        RIMS := [8]string{\"ring-[#6e5428]\", \"ring-[#cfd3d6]\", \"ring-[#3d6fd6]\", \"ring-[#6e5428]\", \"ring-[#e3c98a]\", \"ring-[#6e5428]\", \"ring-[#9b59d0]\", \"ring-[#6e5428]\"}\n        ITEMS := [8]ui.Icon{GI.attack, GI.stop, GI.helm, 0, GI.khatam, GI.scroll, GI.heart, 0}\n        for rim, i in RIMS {\n            ui.push_id(i)\n            sel := G.slot == i\n            if ui.div(ui.cx(\"flex size-14 cursor-pointer items-center justify-center rounded-md corner-notch bg-[#16130f] inset-shadow-sm inset-shadow-black ring-2\", sel ? \"ring-[#fff1c4] bg-[#3a2c14]\" : rim), {.Focusable}) {\n                if ITEMS[i] != 0 {\n                    ui.icon(ITEMS[i], sel ? \"size-8 text-[#fff1c4]\" : \"size-8 text-[#cfd3d6]\")\n                }\n                if ui.clicked() {\n                    G.slot = i\n                }\n            }\n            ui.pop_id()\n        }\n    }\n    if ui.div(\"w-64 rounded-2xl corner-scoop bg-[#e9dcbc] bg-tex-parchment p-5 ring-2 ring-[#6e5428] shadow-xl shadow-black/60\") {\n        ui.text(\"Astrolabe Seal\", \"font-display text-lg font-bold text-[#5a3a12]\")\n        ui.text(\"Relic \u00b7 Unique\", \"font-game text-xs font-bold uppercase tracking-widest text-[#8f2f22]\")\n        ui.el(\"my-3 h-2 bg-[#6e5428]/60 bg-tex-interlace bg-tile-8\")\n        ui.text(\"+2 vision at every kindled waypoint stone. Carried by the Emir's First Captain through the Whispering March.\", \"font-game text-sm/5 font-medium text-[#3b2a16]\")\n    }\n}",
      "rect": [
       356.0,
       6272.0,
@@ -22139,7 +22629,7 @@
    "title": "accent-color",
    "group": "Interactivity",
    "desc": "Utilities for controlling the accented color of a form control.",
-   "content_bottom": 2342.0,
+   "content_bottom": 2330.0,
    "blocks": [
     {
      "kind": "Para",
@@ -22796,24 +23286,24 @@
     },
     {
      "kind": "H3",
-     "text": "Controls styled by state"
+     "text": "Checkboxes, radios and toggles"
     },
     {
      "kind": "Para",
-     "text": "Form controls are plain elements with behaviour. `ui.checkbox` toggles a bool and lights up the `checked:` variant; the look is entirely yours."
+     "text": "Form controls come with theme-aware defaults. Override the highlight with `accent-<color>`."
     },
     {
      "kind": "Example",
-     "code": "if ui.div(\"flex flex-col gap-3\") {\n    check_box(&s.demo.checked[0], \"Default\", \"gray-900\")\n    check_box(&s.demo.checked[1], \"Accent violet\", \"violet-500\")\n    check_box(&s.demo.checked[2], \"Accent pink\", \"pink-500\")\n}",
+     "code": "if ui.div(\"flex flex-col gap-3\") {\n    ui.checkbox(&s.demo.checked[0], \"Theme default\")\n    ui.checkbox(&s.demo.checked[1], \"Accent emerald\", \"accent-emerald-500\")\n    ui.checkbox(&s.demo.checked[2], \"Accent pink\", \"accent-pink-500\")\n    ui.toggle(&s.demo.toggle, \"Notifications\", \"accent-sky-500\")\n}",
      "rect": [
       356.0,
       979.0,
       608.0,
-      148.0
+      184.0
      ],
      "size": [
       608.0,
-      148.0
+      184.0
      ]
     },
     {
@@ -22822,10 +23312,10 @@
     },
     {
      "kind": "Example",
-     "code": "if ui.div(\"flex flex-col gap-3\") {\n    for label, i in ([]string{\"Small\", \"Medium\", \"Large\"}) {\n        ui.key(label)\n        if ui.radio(&s.demo.radio, i, \"group flex items-center gap-3\") {\n            ui.el(\"size-4 rounded-full border border-gray-300 bg-white checked:border-[5px] checked:border-violet-500 dark:border-white/20 dark:bg-white/5\", s.demo.radio == i ? {.Checked} : {})\n            ui.text(label, \"text-sm text-gray-700 dark:text-gray-300\")\n        }\n    }\n}",
+     "code": "if ui.div(\"flex flex-col gap-3\") {\n    for label, i in ([]string{\"Small\", \"Medium\", \"Large\"}) {\n        ui.key(label)\n        ui.radio(&s.demo.radio, i, label, \"accent-violet-500\")\n    }\n}",
      "rect": [
       356.0,
-      1379.0,
+      1439.0,
       608.0,
       148.0
      ],
@@ -22840,10 +23330,10 @@
     },
     {
      "kind": "Example",
-     "code": "if ui.div(\"flex w-72 flex-col gap-3\") {\n    ui.slider(&s.demo.slider, 0, 100, \"relative h-1.5 w-full rounded-full bg-gray-200 dark:bg-white/10\", \"rounded-full bg-violet-500\", \"size-4 rounded-full bg-white shadow ring-1 ring-gray-950/10 focus-visible:ring-2 focus-visible:ring-violet-500\", 1)\n    ui.text(fmt.tprintf(\"Volume %.0f\", s.demo.slider), \"text-sm text-gray-600 dark:text-gray-400\")\n}",
+     "code": "if ui.div(\"flex w-72 flex-col gap-3\") {\n    ui.slider(&s.demo.slider, 0, 100, \"accent-violet-500\", step = 1)\n    ui.text(fmt.tprintf(\"Volume %.0f\", s.demo.slider), \"text-sm text-gray-600 dark:text-gray-400\")\n}",
      "rect": [
       356.0,
-      1875.0,
+      1863.0,
       608.0,
       102.0
      ],

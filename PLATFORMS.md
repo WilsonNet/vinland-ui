@@ -5,6 +5,7 @@
 <!-- Add a one-line bullet when editing code for the other OS that cannot be run locally; delete it once verified there. -->
 
 - [ ] **Web** (from macOS): verify the Game UI page (`game-ui`) in the WebGL2 build; `textureGrad` + corner shapes come from the shared GLSL body.
+- [ ] **Web** (host with `wasm-ld`): rebuild `website/public/vui.wasm` for the new `elements` and `forms` showroom pages.
 
 - [ ] **macOS** (visible window): `./build/vui-hot examples/counter` on Metal swaps without closing the window. The headless suite (`python3 tests/hot/test_hot.py`, `.dylib` swaps) passes on macOS CI.
 - [ ] **Windows**: `tools/vui-hot/platform_other.odin` / `vui/hot/stat_other.odin` (`.dll`; Windows locks a loaded DLL, so deleting old builds fails silently until exit) are untested.

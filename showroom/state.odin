@@ -21,15 +21,29 @@ State :: struct {
 }
 
 Demo_State :: struct {
-	toggle:      bool,
-	checked:     [4]bool,
-	radio:       int,
-	slider:      f32,
-	text:        [dynamic]u8,
-	counter:     int,
-	tab:         int,
-	accordion:   int,
-	email:       [dynamic]u8,
+	toggle:        bool,
+	checked:       [4]bool,
+	radio:         int,
+	slider:        f32,
+	text:          [dynamic]u8,
+	counter:       int,
+	tab:           int,
+	accordion:     int,
+	email:         [dynamic]u8,
+	el_clicks:     int,
+	form_name:     [dynamic]u8,
+	form_pass:     [dynamic]u8,
+	form_disabled: [dynamic]u8,
+	form_custom:   [dynamic]u8,
+	form_border:   [dynamic]u8,
+	form_search:   [dynamic]u8,
+	form_project:  [dynamic]u8,
+	form_email:    [dynamic]u8,
+	form_agree:    bool,
+	form_notify:   bool,
+	form_plan:     int,
+	form_slider:   f32,
+	form_saved:    string,
 }
 
 s: State

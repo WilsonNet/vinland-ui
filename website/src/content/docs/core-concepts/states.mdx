@@ -2,7 +2,7 @@
 title: "Hover, focus and other states"
 description: "Prefix a utility with a variant to apply it conditionally."
 sidebar:
-  order: 2
+  order: 4
 ---
 
 import Preview from '../../../components/Preview.astro';
@@ -24,7 +24,7 @@ Mark a parent with `group` and style children with `group-hover:` and friends.
 <Preview src="states-1" width={608} height={184} alt="Hover, focus and other states: Group states" live="vex-1" page="states" />
 
 ```odin
-if ui.button_box("group block w-full max-w-xs rounded-lg bg-white p-6 shadow-lg ring-1 ring-gray-900/5 transition hover:bg-sky-500 hover:ring-sky-500 dark:bg-white/5 dark:ring-white/10") {
+if ui.div("group block w-full max-w-xs cursor-pointer rounded-lg bg-white p-6 shadow-lg ring-1 ring-gray-900/5 transition hover:bg-sky-500 hover:ring-sky-500 dark:bg-white/5 dark:ring-white/10", {.Focusable}) {
     if ui.div("flex items-center gap-3") {
         ui.icon(IC.bolt, "size-6 text-sky-500 group-hover:text-white")
         ui.text("New project", "text-sm font-semibold text-gray-900 group-hover:text-white dark:text-white")

@@ -14,6 +14,8 @@ Src :: struct {
 
 SOURCES := [?]Src {
 	{"pages_intro.odin", #load("pages_intro.odin", string)},
+	{"pages_elements.odin", #load("pages_elements.odin", string)},
+	{"pages_forms.odin", #load("pages_forms.odin", string)},
 	{"pages_layout.odin", #load("pages_layout.odin", string)},
 	{"pages_flex.odin", #load("pages_flex.odin", string)},
 	{"pages_spacing.odin", #load("pages_spacing.odin", string)},
