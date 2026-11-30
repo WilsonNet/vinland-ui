@@ -16,9 +16,11 @@ import game_fonts "../vui/fonts/game"
 import materials "../vui/materials"
 import "demos"
 
+LOGO_PNG :: #load("../assets/logo.png")
+
 main :: proc() {
 	ok := app.run({
-		config = {title = "vinland-ui", size = {1440, 900}, min_size = {360, 480}, control_port = 7420},
+		config = {title = "vinland-ui", size = {1440, 900}, min_size = {360, 480}, control_port = 7420, icon_png = LOGO_PNG},
 		setup = setup,
 		init = init_state,
 		frame = proc(a: ^app.App) {frame()},

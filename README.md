@@ -4,8 +4,17 @@ A utility-first UI framework for [Odin](https://odin-lang.org). Write UI in Odin
 Tailwind CSS class names that resolve through design tokens, and let a small GPU renderer draw it
 at your display's real pixel density.
 
-![Showroom, light](docs/showroom-light.png)
-![Showroom, dark](docs/showroom-dark.png)
+[![Showroom tour — search palette, interactive forms, dark mode, vector canvas, and game UI](docs/showroom-demo.gif)](docs/showroom-demo.mp4)
+
+> Full-resolution interactive tour: [`docs/showroom-demo.mp4`](docs/showroom-demo.mp4) (`1280×800`, ~15s at 24 fps)
+
+| Light mode (`showcase`) | Dark mode (`forms`) |
+|---|---|
+| ![Showroom, light](docs/showroom-light.png) | ![Showroom, dark](docs/showroom-dark.png) |
+
+| Vector canvas & charts | Game UI (bevels & textures) |
+|---|---|
+| ![Showroom, canvas & charts](docs/showroom-canvas.png) | ![Showroom, game UI](docs/showroom-game-ui.png) |
 
 ```odin
 if ui.div("flex items-center gap-4 rounded-xl bg-white p-6 shadow-lg ring-1 ring-gray-950/5 dark:bg-gray-900") {
