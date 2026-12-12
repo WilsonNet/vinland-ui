@@ -28,6 +28,7 @@
 //   screenshot NAME            (compared with baselines/NAME.png; --update rewrites it)
 package vui_test
 
+import "base:intrinsics"
 import "core:encoding/json"
 import "core:fmt"
 import "core:net"
@@ -702,7 +703,8 @@ compare :: proc(a_path, b_path, diff_path: string) -> (ratio: f64, err: string) 
 	}
 	if bad > 0 {
 		cd := strings.clone_to_cstring(diff_path, context.temp_allocator)
-		stbi.write_png(cd, aw, ah, 4, raw_data(diff), aw * 4)
+		Stride :: intrinsics.type_proc_parameter_type(type_of(stbi.write_png), 5)
+		stbi.write_png(cd, aw, ah, 4, raw_data(diff), Stride(aw * 4))
 	}
 	return f64(bad) / f64(n), ""
 }

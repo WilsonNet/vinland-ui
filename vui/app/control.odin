@@ -1,5 +1,6 @@
 package vui_app
 
+import "base:intrinsics"
 import "core:encoding/json"
 import "core:fmt"
 import "core:net"
@@ -537,14 +538,15 @@ control_after_frame :: proc(app: ^App) {
 			cw := int(arg_f(obj, "w", 0) * app.scale)
 			ch := int(arg_f(obj, "h", 0) * app.scale)
 			ok: i32
+			Stride :: intrinsics.type_proc_parameter_type(type_of(stbi.write_png), 5)
 			if cw > 0 && ch > 0 {
 				x = clamp(x, 0, int(w) - 1)
 				y = clamp(y, 0, int(h) - 1)
 				cw = min(cw, int(w) - x)
 				ch = min(ch, int(h) - y)
-				ok = stbi.write_png(cpath, i32(cw), i32(ch), 4, &pixels[(y * int(w) + x) * 4], w * 4)
+				ok = stbi.write_png(cpath, i32(cw), i32(ch), 4, &pixels[(y * int(w) + x) * 4], Stride(w * 4))
 			} else {
-				ok = stbi.write_png(cpath, w, h, 4, raw_data(pixels), w * 4)
+				ok = stbi.write_png(cpath, w, h, 4, raw_data(pixels), Stride(w * 4))
 			}
 			if ok == 0 {
 				respond_err(req, "png write failed")

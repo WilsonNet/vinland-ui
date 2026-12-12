@@ -18,6 +18,7 @@
 // This package must not depend on SDL or the rest of vui: the runner imports it too.
 package vui_hot
 
+import "base:intrinsics"
 import "base:runtime"
 import "core:fmt"
 import "core:hash"
@@ -313,7 +314,11 @@ fp_type :: proc(info: ^runtime.Type_Info, stack: ^[dynamic]^runtime.Type_Info) -
 		for i in 0 ..< int(v.field_count) {
 			h = fp_str(h, v.names[i])
 			h = fp_mix(h, u64(v.offsets[i]))
-			h = fp_mix(h, u64(v.usings[i]))
+			when intrinsics.type_has_field(runtime.Type_Info_Struct, "field_flags") {
+				h = fp_mix(h, u64(transmute(u8)v.field_flags[i]))
+			} else {
+				h = fp_mix(h, u64(v.usings[i]))
+			}
 			h = fp_mix(h, fp_type(v.types[i], stack))
 		}
 	case runtime.Type_Info_Union:
