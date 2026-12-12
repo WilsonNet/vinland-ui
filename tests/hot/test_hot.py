@@ -444,16 +444,20 @@ class Reload(HotTestCase):
         s = self.session()
         h = s.wait_ready()["hot"]
         pid = h["pid"]
-        s.edit('"marker-1"', '"marker-2"')
-        s.wait_gen(2)
+        # warm up past glibc's one-time [heap] reuse-pool expansion (~12 MB over gens 1..5)
+        for i in range(2, 6):
+            s.edit(f'"marker-{i-1}"', f'"marker-{i}"')
+            h = s.wait_gen(i)
+            self.assertLess(h["swap_ms"], 100, "dlopen + resume should take milliseconds")
         base = rss_anon_kb(pid)
-        for i in range(3, 11):
+        for i in range(6, 12):
             s.edit(f'"marker-{i-1}"', f'"marker-{i}"')
             h = s.wait_gen(i)
             self.assertLess(h["swap_ms"], 100, "dlopen + resume should take milliseconds")
         grown = (rss_anon_kb(pid) - base) / 1024
-        # each build's thread-local arenas are released on hand-off (before: +4.2 MB per reload)
-        self.assertLess(grown / 8, 1.5, f"anonymous memory grew {grown:.1f} MB over 8 reloads")
+        # each build's thread-local arenas are released on hand-off (before: +4.2 MB per reload);
+        # steady-state growth is just each library's relocated data/RELRO (~0.27 MB per reload)
+        self.assertLess(grown / 6, 1.5, f"anonymous memory grew {grown:.1f} MB over 6 steady-state reloads")
 
     def test_traditional_build_is_unaffected(self):
         d = tempfile.mkdtemp(prefix="vui-trad-")

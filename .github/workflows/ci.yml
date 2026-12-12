@@ -57,11 +57,18 @@ jobs:
             rm -rf /tmp/sdl3
           fi
       - name: Install Odin
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          url=$(curl -fsSL https://api.github.com/repos/odin-lang/Odin/releases/latest \
+          set -euo pipefail
+          url=$(curl -fsSL --retry 3 --retry-delay 2 \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            -H "Accept: application/vnd.github+json" \
+            https://api.github.com/repos/odin-lang/Odin/releases/latest \
             | jq -r '.assets[] | select(.name | test("^odin-linux-amd64-.*\\.tar\\.gz$")) | .browser_download_url' | head -n1)
+          test -n "$url"
           mkdir -p /tmp/odin-dl
-          curl -fsSL "$url" | tar -xz -C /tmp/odin-dl
+          curl -fsSL --retry 3 --retry-delay 2 "$url" | tar -xz -C /tmp/odin-dl
           odin_bin=$(find /tmp/odin-dl -name odin -type f -perm -111 | head -n1)
           sudo mv "$(dirname "$odin_bin")" /opt/odin
           sudo bash -c 'cd /opt/odin/vendor/stb/src && ./build_stb.sh'
