@@ -17,12 +17,12 @@
 //   threshold 0.001                           allowed fraction of differing pixels
 //   test "name"                               starts a test; steps follow (indentation optional)
 // Steps:
-//   click TEXT [nth]   dblclick TEXT   click-at X Y   move X Y   drag X1 Y1 X2 Y2 [steps] [mods]
+//   click TEXT [nth]   dblclick TEXT   hover TEXT [nth]   click-at X Y   move X Y   drag X1 Y1 X2 Y2 [steps] [mods]
 //   drag-text TEXT DX DY [mods]   type TEXT   key NAME [mods]   scroll DY [X Y [mods]]   wait FRAMES
 //   (mods: shift, ctrl, alt, joined with +)
 //   settle   resize W H   dark on|off   raw JSON
 //   expect-text TEXT [count] (substring)   expect-exact TEXT [count] (whole text)   expect-no-text TEXT
-// Locators (click, dblclick, drag-text) prefer an exact whole-text match, then a substring.
+// Locators (click, dblclick, hover, drag-text) prefer an exact whole-text match, then a substring.
 //   expect-class TEXT TOKEN    expect-no-class TEXT TOKEN   (element or its 3 nearest ancestors)
 //   expect-frame-ms MAX        (performance budget, from `info`)
 //   screenshot NAME            (compared with baselines/NAME.png; --update rewrites it)
@@ -543,6 +543,14 @@ run_step :: proc(s: ^Suite, t: ^Test, st: Step) -> (res: Step_Result) {
 		x := num(obj["x"]) + num(obj["w"]) / 2
 		y := num(obj["y"]) + num(obj["h"]) / 2
 		send(&res, fmt.tprintf(`{{"cmd":"click","x":%.1f,"y":%.1f,"clicks":%d}}`, x, y, a[0] == "dblclick" ? 2 : 1))
+	case "hover":
+		nth, _ := strconv.parse_int(arg(a, 2, "0"))
+		obj, _, ok := locate(arg(a, 1), nth)
+		if !ok {
+			fail(&res, fmt.tprintf("text %q not found", arg(a, 1)))
+			return
+		}
+		send(&res, fmt.tprintf(`{{"cmd":"move","x":%.1f,"y":%.1f}}`, num(obj["x"]) + num(obj["w"]) / 2, num(obj["y"]) + num(obj["h"]) / 2))
 	case "click-at":
 		send(&res, fmt.tprintf(`{{"cmd":"click","x":%s,"y":%s}}`, arg(a, 1), arg(a, 2)))
 	case "move":

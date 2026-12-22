@@ -98,6 +98,7 @@ test "save flow"
   click "Save"                  # exact-text match first, then substring
   expect-text "saved"
   expect-class "Save" bg-sky-600
+  hover "Save"                  # pointer rests on it: hover styles, tooltips
   drag-text "Volume" 0 -40      # drags: also drag X1 Y1 X2 Y2
   type ":"   key escape   scroll -120 400 300   resize 900 620
   expect-frame-ms 40            # perf budget (software renderer)
