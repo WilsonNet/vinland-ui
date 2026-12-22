@@ -368,6 +368,43 @@ draw_glow :: proc(ctx: ^Context, center: [2]f32, radius: f32, color: Color) {
 	draw_soft_rect(ctx, {center.x - h, center.y - h, radius, radius}, color, h, radius)
 }
 
+// One line of text on a canvas, centered on `pos`.x with its baseline at `pos`.y. `family` is a
+// font token or family name ("" = the default font). Unlike UI text it is not snapped to whole
+// pixels, so it can move and grow smoothly: labels in a chart that zooms, signs in a 3D scene.
+draw_text :: proc(ctx: ^Context, pos: [2]f32, text: string, size: f32, color: Color, family := "", weight: u16 = 400) {
+	px := size * ctx.scale
+	if !(px >= 1) || color.a <= 0 {
+		return
+	}
+	// Glyphs are rasterized in a few sizes only and scaled down to the exact one
+	STEPS :: 4 // per doubling
+	raster := min(math.pow(2, math.ceil(math.log2(px) * STEPS - 0.001) / STEPS), 512)
+	st: Style
+	st.font_family = family
+	st.font_size = size
+	st.font_weight = weight
+	face := font_match(&ctx.fonts, resolve_family(&ctx.theme, family), weight, false)
+	pen := pos.x - measure_string(&ctx.fonts, &ctx.theme, text, &st) * 0.5
+	ps := canvas_state(ctx)
+	unit := size / raster // logical size of one rasterized pixel
+	prev: u16 = 0
+	for r in text {
+		m, gface := glyph_with_fallback(&ctx.fonts, face, r)
+		if prev != 0 && gface == face {
+			pen += face_kern(&ctx.fonts.faces[face], prev, m.glyph) * size
+		}
+		if e, ok := atlas_glyph(&ctx.atlas, &ctx.fonts, gface, m.glyph, raster, 0); ok && e.w > 0 {
+			q := Rect{pen + f32(e.ox) * unit, pos.y + f32(e.oy) * unit, f32(e.w) * unit, f32(e.h) * unit}
+			c := base_cmd(ctx, &ps, q, .Glyph)
+			c.uv = {f32(e.x), f32(e.y), f32(e.w), f32(e.h)}
+			c.fill0 = col4(color, ps.opacity)
+			emit(ctx, c)
+		}
+		pen += m.adv * size
+		prev = gface == face ? m.glyph : 0
+	}
+}
+
 // ---------------------------------------------------------------------------
 // Paint traversal
 // ---------------------------------------------------------------------------

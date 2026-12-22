@@ -15,6 +15,7 @@ page_canvas :: proc() {
 		{"ui.draw_circle(ctx, center, r, color)", "filled disc"},
 		{"ui.draw_area(ctx, points, base_y, top, bottom)", "fill under a curve with a vertical gradient"},
 		{"ui.draw_glow(ctx, center, r, color)", "soft disc that fades out at r"},
+		{"ui.draw_text(ctx, pos, text, size, color, family, weight)", "one line of text, centered, at any size and sub-pixel position"},
 		{"ui.draw_soft_rect(ctx, rect, color, radius, blur)", "rounded rectangle with a soft edge"},
 		{"ui.particles_draw(ctx, &pool)", "a pool of particles, see the Particles page"},
 		{"ui.oklch(l, c, h)", "colors in OKLCH, the same space as Tailwind v4 and modern CSS"},

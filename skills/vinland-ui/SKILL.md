@@ -296,6 +296,7 @@ coordinates. Primitives (one GPU instance each, SDF anti-aliased, no CPU tessell
 | `ui.draw_quad_gradient(ctx, pts, top, bottom)` | convex quad with vertical gradient over its bounding box |
 | `ui.draw_triangle(ctx, a, b, c, color)` | filled triangle |
 | `ui.draw_glow(ctx, center, r, color)` | soft disc, gone at `r`: lights, embers |
+| `ui.draw_text(ctx, pos, text, size, color, family, weight)` | one line of text centered on `pos.x`, baseline at `pos.y`; not pixel-snapped, so it moves and scales smoothly |
 | `ui.draw_soft_rect(ctx, rect, color, radius, blur)` | rounded rect with a soft edge: clouds, haze |
 
 Pass per-instance data with `d := new(T, context.temp_allocator)` (reset after each frame).
