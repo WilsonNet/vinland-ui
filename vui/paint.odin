@@ -18,6 +18,7 @@ Cmd_Kind :: enum u32 {
 	Segment      = 5,
 	Arc          = 6,
 	Area         = 7,
+	Quad         = 8,
 }
 
 // GPU instance layout (15 x vec4). Keep in sync with the backend shader.
@@ -261,6 +262,47 @@ draw_area :: proc(ctx: ^Context, pts: [][2]f32, base_y: f32, top: Color, bottom:
 		c.fill1 = {(a.y - y0) * sc, (b.y - y0) * sc, 0, 0}
 		emit(ctx, c)
 	}
+}
+
+// Filled convex quad (logical coordinates, either winding). Pass the same point
+// twice for a triangle. Perspective floors, lanes, beams and wedges in one
+// anti-aliased instance instead of stacked rect slices.
+draw_quad :: proc(ctx: ^Context, pts: [4][2]f32, color: Color) {
+	draw_quad_gradient(ctx, pts, color, color)
+}
+
+// Filled convex quad with a vertical gradient from `top` (bounding-box top) to
+// `bottom` (bounding-box bottom).
+draw_quad_gradient :: proc(ctx: ^Context, pts: [4][2]f32, top: Color, bottom: Color) {
+	x0, y0 := pts[0].x, pts[0].y
+	x1, y1 := x0, y0
+	for p in pts {
+		x0 = min(x0, p.x)
+		y0 = min(y0, p.y)
+		x1 = max(x1, p.x)
+		y1 = max(y1, p.y)
+	}
+	if !(x1 > x0) || !(y1 > y0) {
+		return
+	}
+	r := Rect{x0, y0, x1 - x0, y1 - y0}
+	ps := Paint_State{clip = NO_CLIP, opacity = 1, xf = XFORM_IDENTITY}
+	c := base_cmd(ctx, &ps, r, .Quad)
+	sc := ctx.scale
+	l: [4][2]f32
+	for p, i in pts {
+		l[i] = {(p.x - x0) * sc, (p.y - y0) * sc}
+	}
+	c.fill0 = col4(top, 1)
+	c.border_c = col4(bottom, 1)
+	c.fill1 = {l[0].x, l[0].y, l[1].x, l[1].y}
+	c.fill2 = {l[2].x, l[2].y, l[3].x, l[3].y}
+	emit(ctx, c)
+}
+
+// Filled triangle (logical coordinates).
+draw_triangle :: proc(ctx: ^Context, a, b, c: [2]f32, color: Color) {
+	draw_quad(ctx, {a, b, c, c}, color)
 }
 
 // Filled circle.
@@ -1139,11 +1181,11 @@ paint_text :: proc(ctx: ^Context, n: ^Node, ps: ^Paint_State, r: Rect) {
 					shc.a = min(1, sh.color.a * 4)
 				}
 				if .Space not_in g.flags && .Newline not_in g.flags {
-					emit_glyph(ctx, ps, sp.face, g.glyph, sp.size, {lx + g.x + sh.offset.x, oy + line.baseline + sh.offset.y}, shc)
+					emit_glyph(ctx, ps, g.face, g.glyph, sp.size, {lx + g.x + sh.offset.x, oy + line.baseline + sh.offset.y}, shc)
 				}
 			}
 			if .Space not_in g.flags && .Newline not_in g.flags && g.glyph != 0 {
-				emit_glyph(ctx, ps, sp.face, g.glyph, sp.size, {lx + g.x, oy + line.baseline}, col)
+				emit_glyph(ctx, ps, g.face, g.glyph, sp.size, {lx + g.x, oy + line.baseline}, col)
 			}
 			k += 1
 		}

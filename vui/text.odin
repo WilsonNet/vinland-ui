@@ -42,8 +42,9 @@ Face :: struct {
 }
 
 Fonts :: struct {
-	faces:    [dynamic]Face,
-	families: map[string][dynamic]Face_Id,
+	faces:     [dynamic]Face,
+	families:  map[string][dynamic]Face_Id,
+	fallbacks: [dynamic]Face_Id, // tried in order for runes the matched face lacks (CJK, symbols)
 }
 
 @(private)
@@ -148,6 +149,42 @@ face_kern :: proc(f: ^Face, a, b: u16) -> f32 {
 		return 0
 	}
 	return f32(stbtt.GetGlyphKernAdvance(&f.info, i32(a), i32(b))) / f.upem
+}
+
+// Registers a fallback face: runes missing from the matched family are looked up here, in
+// registration order (e.g. Noto Sans CJK for Japanese lyrics in an Inter UI). `data` must
+// outlive the context. TrueType collections (.ttc) use their first face.
+font_register_fallback :: proc(fonts: ^Fonts, name: string, data: []u8, weight: u16 = 400) -> (Face_Id, bool) {
+	id, ok := font_register(fonts, name, data, weight)
+	if !ok {
+		return 0, false
+	}
+	for fb in fonts.fallbacks {
+		if fb == id {
+			return id, true
+		}
+	}
+	append(&fonts.fallbacks, id)
+	return id, true
+}
+
+// Glyph for r from `face`, falling back to registered fallback faces when the face has no
+// glyph for it. Returns the face that actually holds the glyph.
+glyph_with_fallback :: proc(fonts: ^Fonts, face: Face_Id, r: rune) -> (Glyph_Metric, Face_Id) {
+	m := face_glyph(&fonts.faces[face], r)
+	if m.glyph != 0 || r < 128 || len(fonts.fallbacks) == 0 {
+		return m, face
+	}
+	for fb in fonts.fallbacks {
+		if fb == face {
+			continue
+		}
+		fm := face_glyph(&fonts.faces[fb], r)
+		if fm.glyph != 0 {
+			return fm, fb
+		}
+	}
+	return m, face
 }
 
 // CSS font matching (simplified): prefer matching italic, then the nearest weight.
@@ -376,6 +413,7 @@ Text_Glyph :: struct {
 	adv:    f32,
 	glyph:  u16,
 	span:   u16,
+	face:   Face_Id, // face holding `glyph` (the span face, or a fallback)
 	byte:   u32, // byte offset within span text
 	flags:  Glyph_Flags,
 }
@@ -512,10 +550,11 @@ paragraph_shape :: proc(p: ^Paragraph, fonts: ^Fonts, theme: ^Theme, allocator :
 		wraps := ws != .No_Wrap && ws != .Pre && st.text_wrap != .No_Wrap
 		break_all := st.word_break == .Break_All || st.word_break == .Anywhere
 		prev_glyph: u16 = 0
+		prev_face := sp.face
 		first := true
 		for r, bi in text {
 			if r == '\n' && keep_nl {
-				append(&p.glyphs, Text_Glyph{sx = x, x = x, adv = 0, span = u16(si), byte = u32(bi), flags = {.Newline}})
+				append(&p.glyphs, Text_Glyph{sx = x, x = x, adv = 0, span = u16(si), face = sp.face, byte = u32(bi), flags = {.Newline}})
 				p.max_w = max(p.max_w, line_w)
 				p.min_w = max(p.min_w, word_w)
 				line_w = 0
@@ -527,10 +566,10 @@ paragraph_shape :: proc(p: ^Paragraph, fonts: ^Fonts, theme: ^Theme, allocator :
 			if r == '\t' {
 				rr = ' '
 			}
-			m := face_glyph(f, rr)
+			m, gface := glyph_with_fallback(fonts, sp.face, rr)
 			adv := m.adv * sp.size
-			if prev_glyph != 0 {
-				k := face_kern(f, prev_glyph, m.glyph) * sp.size
+			if prev_glyph != 0 && gface == prev_face {
+				k := face_kern(&fonts.faces[gface], prev_glyph, m.glyph) * sp.size
 				if len(p.glyphs) > 0 {
 					p.glyphs[len(p.glyphs) - 1].adv += k
 					line_w += k
@@ -542,7 +581,7 @@ paragraph_shape :: proc(p: ^Paragraph, fonts: ^Fonts, theme: ^Theme, allocator :
 			if r == '\t' {
 				adv *= 4
 			}
-			g := Text_Glyph{sx = x, x = x, adv = adv, glyph = m.glyph, span = u16(si), byte = u32(bi)}
+			g := Text_Glyph{sx = x, x = x, adv = adv, glyph = m.glyph, span = u16(si), face = gface, byte = u32(bi)}
 			if first {
 				g.flags += {.Span_Start}
 				first = false
@@ -576,6 +615,7 @@ paragraph_shape :: proc(p: ^Paragraph, fonts: ^Fonts, theme: ^Theme, allocator :
 				word_w += adv
 			}
 			prev_glyph = m.glyph
+			prev_face = gface
 		}
 		if !first && len(p.glyphs) > 0 {
 			last := &p.glyphs[len(p.glyphs) - 1]
@@ -824,7 +864,7 @@ paragraph_ellipsize :: proc(p: ^Paragraph, fonts: ^Fonts, line_idx: i32, max_wid
 		g := p.glyphs[l.first + cut - 1]
 		ex = g.x + g.adv
 	}
-	p.ellipsis_glyph = Text_Glyph{x = ex, adv = ew, glyph = m.glyph, span = last_span, flags = {.Ellipsis}}
+	p.ellipsis_glyph = Text_Glyph{x = ex, adv = ew, glyph = m.glyph, span = last_span, face = sp.face, flags = {.Ellipsis}}
 	l.width = ex + ew
 	p.ellipsis_line = line_idx
 	p.has_ellipsis = true
@@ -848,12 +888,12 @@ measure_string :: proc(fonts: ^Fonts, theme: ^Theme, s: string, st: ^Style) -> f
 	prev: u16 = 0
 	ls := letter_spacing_px(st)
 	for r in s {
-		m := face_glyph(f, r)
-		if prev != 0 {
+		m, gface := glyph_with_fallback(fonts, face, r)
+		if prev != 0 && gface == face {
 			w += face_kern(f, prev, m.glyph) * st.font_size
 		}
 		w += m.adv * st.font_size + ls
-		prev = m.glyph
+		prev = gface == face ? m.glyph : 0
 	}
 	return w
 }
@@ -871,14 +911,14 @@ caret_stops :: proc(fonts: ^Fonts, theme: ^Theme, s: string, st: ^Style, allocat
 	ls := letter_spacing_px(st)
 	i := 0
 	for r, bi in s {
-		m := face_glyph(f, r)
-		if prev != 0 {
+		m, gface := glyph_with_fallback(fonts, face, r)
+		if prev != 0 && gface == face {
 			w += face_kern(f, prev, m.glyph) * st.font_size
 		}
 		offsets[i] = bi
 		xs[i] = w
 		w += m.adv * st.font_size + ls
-		prev = m.glyph
+		prev = gface == face ? m.glyph : 0
 		i += 1
 	}
 	offsets[n] = len(s)

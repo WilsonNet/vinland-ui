@@ -50,6 +50,7 @@ VUI_HIDDEN=1 VUI_SCALE=2 VUI_SIZE=1280x800 ./build/my_app &   # needs control_po
 ./build/vui-ctl foreground                # escape hatch: opt into OS focus
 ./build/vui-ctl background                # back to non-focusable driving
 ./build/vui-ctl type "hello" ; ./build/vui-ctl key tab ; ./build/vui-ctl key a ctrl
+./build/vui-ctl key F2 ; ./build/vui-ctl key c # any SDL key name; reaches a.on_event keymaps first
 ./build/vui-ctl scroll 600 [x y]          # wheel at a point (default: window center)
 ./build/vui-ctl dark on|off               # color scheme
 ./build/vui-ctl resize 700 900            # test responsive breakpoints
@@ -290,6 +291,9 @@ coordinates. Primitives (one GPU instance each, SDF anti-aliased, no CPU tessell
 | `ui.draw_arc(ctx, center, r, start, sweep, color, width)` | arc, radians clockwise from +x |
 | `ui.draw_circle(ctx, center, r, color)` | disc |
 | `ui.draw_area(ctx, pts, base_y, top, bottom)` | gradient fill under a curve (x ascending) |
+| `ui.draw_quad(ctx, {p0, p1, p2, p3}, color)` | filled convex quad, AA edges, either winding (perspective floors, lanes, beams) |
+| `ui.draw_quad_gradient(ctx, pts, top, bottom)` | convex quad with vertical gradient over its bounding box |
+| `ui.draw_triangle(ctx, a, b, c, color)` | filled triangle |
 
 Pass per-instance data with `d := new(T, context.temp_allocator)` (reset after each frame).
 Read colors from tokens: `ui.theme().colors["accent"].dark`. A 270° knob is
@@ -331,11 +335,21 @@ vinland-ui must beat a webview, so keep frames cheap: the loop idles when nothin
 playback). Avoid per-frame heap allocation (use `context.temp_allocator`). Prefer one canvas with
 many primitives over hundreds of tiny elements. Check `vui-ctl info` → `frame_ms`, `draw_cmds`.
 
+## Fonts beyond Latin
+
+The embedded families cover Latin. For CJK (or other scripts) call
+`fonts.register_system_fallbacks(ctx)` after `fonts.register`: it registers the first installed
+system font from a known list (Noto Sans CJK, Source Han, Hiragino, Yu Gothic, ...) as a glyph
+fallback. Or register your own with `ui.font_register_fallback(&ctx.fonts, name, data)`. Runes
+missing from the matched face are drawn from fallbacks in order, per glyph, inside the same run.
+
 ## Host hooks
 
 `app.Config.app_id` sets the Wayland app id / X11 class (window rules); under vui-hot it defaults
 to the package name, so the same rules match hot and normal runs. `a.on_event = proc(app, e)
--> bool` sees raw SDL events first (return true to consume): use it for global keymaps.
+-> bool` sees raw SDL events first (return true to consume): use it for global keymaps. Synthetic
+`vui-ctl key` / vui-test `key` presses are delivered to `on_event` as SDL key events too, so
+those keymaps are testable headless.
 
 ## Design tokens
 

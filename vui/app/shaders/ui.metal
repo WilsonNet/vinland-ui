@@ -381,6 +381,26 @@ fragment float4 fs_main(
 		float d = (ty - in.v_local.y) / sqrt(1.0f + slope * slope);
 		float cov = clamp(0.5f - d / k, 0.0f, 1.0f);
 		col = mix(pm(in.f_fill0), pm(in.f_fill2), clamp(in.v_local.y / max(size.y, 1e-4f), 0.0f, 1.0f)) * cov;
+	} else if (kind == 8) {
+		float2 q[4] = { in.f_fill1.xy, in.f_fill1.zw, in.f_fill2.xy, in.f_fill2.zw };
+		float area = 0.0f;
+		for (int i = 0; i < 4; i++) {
+			float2 a = q[i];
+			float2 b = q[(i + 1) & 3];
+			area += a.x * b.y - b.x * a.y;
+		}
+		float sgn = area < 0.0f ? -1.0f : 1.0f;
+		float d = -1e9f;
+		for (int i = 0; i < 4; i++) {
+			float2 a = q[i];
+			float2 e = q[(i + 1) & 3] - a;
+			float len = length(e);
+			if (len < 1e-3f) continue;
+			float2 n = sgn * float2(e.y, -e.x) / len;
+			d = max(d, dot(in.v_local - a, n));
+		}
+		float cov = clamp(0.5f - d / k, 0.0f, 1.0f);
+		col = mix(pm(in.f_fill0), pm(in.f_bc), clamp(in.v_local.y / max(size.y, 1e-4f), 0.0f, 1.0f)) * cov;
 	} else {
 		float2 tc = in.f_uv.xy + in.v_local / max(size, float2(1e-4f)) * in.f_uv.zw;
 		float4 t = u_image.sample(s_image, tc);

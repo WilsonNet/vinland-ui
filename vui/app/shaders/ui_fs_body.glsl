@@ -273,6 +273,25 @@ void main() {
 		float d = (ty - v_local.y) / sqrt(1.0 + slope * slope);
 		float cov = clamp(0.5 - d / k, 0.0, 1.0);
 		col = mix(pm(f_fill0), pm(f_fill2), clamp(v_local.y / max(size.y, 1e-4), 0.0, 1.0)) * cov;
+	} else if (kind == 8) {
+		// convex quad (or triangle with a repeated point): fill1 = p0.xy p1.xy,
+		// fill2 = p2.xy p3.xy (local px, either winding); vertical gradient
+		// fill0 (top of the box) -> border colour (bottom)
+		vec2 q0 = f_fill1.xy; vec2 q1 = f_fill1.zw; vec2 q2 = f_fill2.xy; vec2 q3 = f_fill2.zw;
+		float area = (q0.x * q1.y - q1.x * q0.y) + (q1.x * q2.y - q2.x * q1.y) + (q2.x * q3.y - q3.x * q2.y) + (q3.x * q0.y - q0.x * q3.y);
+		float sgn = area < 0.0 ? -1.0 : 1.0;
+		float d = -1e9;
+		for (int i = 0; i < 4; i++) {
+			vec2 a = i == 0 ? q0 : (i == 1 ? q1 : (i == 2 ? q2 : q3));
+			vec2 b = i == 0 ? q1 : (i == 1 ? q2 : (i == 2 ? q3 : q0));
+			vec2 e = b - a;
+			float len = length(e);
+			if (len < 1e-3) continue;
+			vec2 n = sgn * vec2(e.y, -e.x) / len;
+			d = max(d, dot(v_local - a, n));
+		}
+		float cov = clamp(0.5 - d / k, 0.0, 1.0);
+		col = mix(pm(f_fill0), pm(f_bc), clamp(v_local.y / max(size.y, 1e-4), 0.0, 1.0)) * cov;
 	} else {
 		vec2 tc = f_uv.xy + v_local / max(size, vec2(1e-4)) * f_uv.zw;
 		vec4 t = texture(u_image, tc);

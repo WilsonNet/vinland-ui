@@ -57,9 +57,11 @@ Synthetic :: struct {
 	button: vui.Mouse_Button,
 	wheel:  [2]f32,
 	text:   string,
-	key:    vui.Key,
-	mods:   vui.Mods,
-	clicks: int,
+	key:      vui.Key,
+	has_key:  bool,         // key maps to a vui.Key (widgets see it)
+	scancode: sdl.Scancode, // key as an SDL scancode (App.on_event sees it); UNKNOWN = none
+	mods:     vui.Mods,
+	clicks:   int,
 }
 
 App :: struct {
@@ -469,6 +471,24 @@ map_key :: proc(k: sdl.Keycode) -> (vui.Key, bool) {
 }
 
 @(private)
+// vui modifiers -> SDL keymod (left-hand keys), for synthetic SDL events.
+unmap_mods :: proc(m: vui.Mods) -> sdl.Keymod {
+	r: sdl.Keymod
+	if .Shift in m {
+		r += {.LSHIFT}
+	}
+	if .Ctrl in m {
+		r += {.LCTRL}
+	}
+	if .Alt in m {
+		r += {.LALT}
+	}
+	if .Super in m {
+		r += {.LGUI}
+	}
+	return r
+}
+
 map_mods :: proc(m: sdl.Keymod) -> vui.Mods {
 	r: vui.Mods
 	if .LSHIFT in m || .RSHIFT in m {
@@ -601,7 +621,30 @@ apply_synthetic :: proc(app: ^App) -> bool {
 		in_.mods = {}
 		app.synthetic_mods = true
 	case .Key:
-		in_.keys_pressed += {s.key}
+		// Global keymaps live in App.on_event: deliver the key there first as a real SDL
+		// key event, exactly like a physical press, so vui-ctl / vui-test can drive them.
+		consumed := false
+		if app.on_event != nil && s.scancode != .UNKNOWN {
+			e: sdl.Event
+			e.type = .KEY_DOWN
+			e.key.type = .KEY_DOWN
+			e.key.timestamp = sdl.GetTicksNS()
+			e.key.windowID = sdl.GetWindowID(app.window)
+			e.key.scancode = s.scancode
+			e.key.mod = unmap_mods(s.mods)
+			e.key.key = sdl.GetKeyFromScancode(s.scancode, e.key.mod, false)
+			e.key.down = true
+			in_.mods = s.mods
+			consumed = app.on_event(app, &e)
+			up := e
+			up.type = .KEY_UP
+			up.key.type = .KEY_UP
+			up.key.down = false
+			_ = app.on_event(app, &up)
+		}
+		if !consumed && s.has_key {
+			in_.keys_pressed += {s.key}
+		}
 	}
 	if s.kind == .Key || s.mods != {} {
 		in_.mods = s.mods

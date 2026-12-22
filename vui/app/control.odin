@@ -191,6 +191,28 @@ arg_b :: proc(obj: json.Object, k: string, def := false) -> bool {
 }
 
 @(private)
+// Any SDL key name ("c", "F2", "Space", "Escape", "[", "0") as a scancode, plus the
+// aliases key_from_name accepts. UNKNOWN when SDL does not know the name.
+scancode_from_name :: proc(s: string) -> sdl.Scancode {
+	name := s
+	switch strings.to_lower(s, context.temp_allocator) {
+	case "esc":
+		name = "Escape"
+	case "enter":
+		name = "Return"
+	case "del":
+		name = "Delete"
+	case "pageup":
+		name = "PageUp"
+	case "pagedown":
+		name = "PageDown"
+	case "slash":
+		name = "/"
+	}
+	cname := strings.clone_to_cstring(name, context.temp_allocator)
+	return sdl.GetScancodeFromName(cname)
+}
+
 key_from_name :: proc(s: string) -> (vui.Key, bool) {
 	switch strings.to_lower(s, context.temp_allocator) {
 	case "tab":
@@ -464,12 +486,14 @@ control_handle :: proc(app: ^App, req: ^Control_Request) {
 		append(&app.synthetic, Synthetic{kind = .Text, text = strings.clone(arg_s(obj, "text"))})
 		wait_then_respond(app, req, 2)
 	case "key":
-		k, kok := key_from_name(arg_s(obj, "key"))
-		if !kok {
+		name := arg_s(obj, "key")
+		k, kok := key_from_name(name)
+		sc := scancode_from_name(name)
+		if !kok && sc == .UNKNOWN {
 			respond_err(req, "unknown key")
 			return
 		}
-		append(&app.synthetic, Synthetic{kind = .Key, key = k, mods = mods_arg(obj)})
+		append(&app.synthetic, Synthetic{kind = .Key, key = k, has_key = kok, scancode = sc, mods = mods_arg(obj)})
 		wait_then_respond(app, req, 2)
 	case "resize":
 		// clamp in float first (NaN/inf/negative safe); the framebuffer is capped again
