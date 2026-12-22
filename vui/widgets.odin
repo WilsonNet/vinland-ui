@@ -1049,8 +1049,13 @@ text_input :: proc(buf: ^[dynamic]u8, class: string = "", placeholder: string = 
 		ts.margin[3] = -ed.scroll_x
 
 		if st.focused && .Disabled not_in flags {
-			ctx.animating = true
-			if math.mod(ctx.time - ed.blink_t, 1.06) < 0.53 {
+			// Blinking needs a frame at each edge, not a full-rate loop
+			phase := math.mod(max(ctx.time - ed.blink_t, 0), 1.06)
+			if !ctx.steady_caret {
+				edge := ctx.time + (phase < 0.53 ? 0.53 : 1.06) - phase
+				ctx.wake_at = ctx.wake_at > 0 ? min(ctx.wake_at, edge) : edge
+			}
+			if ctx.steady_caret || phase < 0.53 {
 				acc := style_copy.accent_set ? style_copy.accent : form_accent(ctx)
 				el("absolute", {.No_Hit}, loc)
 				cs := last_style()

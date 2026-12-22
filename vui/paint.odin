@@ -185,12 +185,23 @@ scaled_radii :: proc(ctx: ^Context, r: [4]f32, w, h: f32) -> [4]f32 {
 	return r * f * ctx.scale
 }
 
-// Public helpers for custom drawing (logical coordinates, current paint state not applied).
+// Paint state for the public draw helpers: inside a canvas callback they follow the ancestors'
+// overflow clip and opacity; anywhere else they draw unclipped.
+@(private)
+canvas_state :: proc(ctx: ^Context) -> Paint_State {
+	if ctx.canvas_active {
+		return {clip = ctx.canvas_clip, clip_r = ctx.canvas_clip_r, opacity = ctx.canvas_opacity, xf = XFORM_IDENTITY}
+	}
+	return {clip = NO_CLIP, opacity = 1, xf = XFORM_IDENTITY}
+}
+
+// Public helpers for custom drawing. Coordinates are logical and absolute: transforms are not
+// applied, but a canvas is clipped and faded with its ancestors.
 draw_rect :: proc(ctx: ^Context, r: Rect, color: Color, radius: f32 = 0) {
-	ps := Paint_State{clip = NO_CLIP, opacity = 1, xf = XFORM_IDENTITY}
+	ps := canvas_state(ctx)
 	c := base_cmd(ctx, &ps, r, .RRect)
 	c.radii = scaled_radii(ctx, {radius, radius, radius, radius}, r.w, r.h)
-	c.fill0 = col4(color, 1)
+	c.fill0 = col4(color, ps.opacity)
 	emit(ctx, c)
 }
 
@@ -200,10 +211,10 @@ draw_line :: proc(ctx: ^Context, a, b: [2]f32, color: Color, thickness: f32 = 1)
 	x0 := min(a.x, b.x) - hw - 1
 	y0 := min(a.y, b.y) - hw - 1
 	r := Rect{x0, y0, abs(a.x - b.x) + thickness + 2, abs(a.y - b.y) + thickness + 2}
-	ps := Paint_State{clip = NO_CLIP, opacity = 1, xf = XFORM_IDENTITY}
+	ps := canvas_state(ctx)
 	c := base_cmd(ctx, &ps, r, .Segment)
 	sc := ctx.scale
-	c.fill0 = col4(color, 1)
+	c.fill0 = col4(color, ps.opacity)
 	c.fill1 = {(a.x - x0) * sc, (a.y - y0) * sc, (b.x - x0) * sc, (b.y - y0) * sc}
 	c.fill2 = {hw * sc, 0, 0, 0}
 	emit(ctx, c)
@@ -220,14 +231,14 @@ draw_polyline :: proc(ctx: ^Context, pts: [][2]f32, color: Color, thickness: f32
 draw_arc :: proc(ctx: ^Context, center: [2]f32, radius, start, sweep: f32, color: Color, thickness: f32 = 1) {
 	ext := radius + thickness * 0.5 + 1
 	r := Rect{center.x - ext, center.y - ext, ext * 2, ext * 2}
-	ps := Paint_State{clip = NO_CLIP, opacity = 1, xf = XFORM_IDENTITY}
+	ps := canvas_state(ctx)
 	c := base_cmd(ctx, &ps, r, .Arc)
 	sc := ctx.scale
 	a0 := math.mod(start, math.TAU)
 	if a0 < 0 {
 		a0 += math.TAU
 	}
-	c.fill0 = col4(color, 1)
+	c.fill0 = col4(color, ps.opacity)
 	c.fill1 = {radius * sc, thickness * 0.5 * sc, a0, clamp(sweep, 0, math.TAU)}
 	emit(ctx, c)
 }
@@ -245,7 +256,7 @@ draw_area :: proc(ctx: ^Context, pts: [][2]f32, base_y: f32, top: Color, bottom:
 	}
 	span := max(base_y - hi, 1e-3)
 	sc := ctx.scale
-	ps := Paint_State{clip = NO_CLIP, opacity = 1, xf = XFORM_IDENTITY}
+	ps := canvas_state(ctx)
 	for i in 1 ..< len(pts) {
 		a, b := pts[i - 1], pts[i]
 		if b.x <= a.x {
@@ -257,8 +268,8 @@ draw_area :: proc(ctx: ^Context, pts: [][2]f32, base_y: f32, top: Color, bottom:
 		}
 		r := Rect{a.x, y0, b.x - a.x, base_y - y0}
 		c := base_cmd(ctx, &ps, r, .Area)
-		c.fill0 = col4(color_lerp(top, bottom, clamp((y0 - hi) / span, 0, 1)), 1)
-		c.fill2 = col4(bottom, 1)
+		c.fill0 = col4(color_lerp(top, bottom, clamp((y0 - hi) / span, 0, 1)), ps.opacity)
+		c.fill2 = col4(bottom, ps.opacity)
 		c.fill1 = {(a.y - y0) * sc, (b.y - y0) * sc, 0, 0}
 		emit(ctx, c)
 	}
@@ -286,15 +297,15 @@ draw_quad_gradient :: proc(ctx: ^Context, pts: [4][2]f32, top: Color, bottom: Co
 		return
 	}
 	r := Rect{x0, y0, x1 - x0, y1 - y0}
-	ps := Paint_State{clip = NO_CLIP, opacity = 1, xf = XFORM_IDENTITY}
+	ps := canvas_state(ctx)
 	c := base_cmd(ctx, &ps, r, .Quad)
 	sc := ctx.scale
 	l: [4][2]f32
 	for p, i in pts {
 		l[i] = {(p.x - x0) * sc, (p.y - y0) * sc}
 	}
-	c.fill0 = col4(top, 1)
-	c.border_c = col4(bottom, 1)
+	c.fill0 = col4(top, ps.opacity)
+	c.border_c = col4(bottom, ps.opacity)
 	c.fill1 = {l[0].x, l[0].y, l[1].x, l[1].y}
 	c.fill2 = {l[2].x, l[2].y, l[3].x, l[3].y}
 	emit(ctx, c)
@@ -555,7 +566,12 @@ paint_node :: proc(ctx: ^Context, ni: i32, parent_origin: [2]f32, pps: ^Paint_St
 		paint_image(ctx, n, &ps, r)
 	case .Custom:
 		if n.custom != nil {
+			ctx.canvas_active = true
+			ctx.canvas_clip = ps.clip
+			ctx.canvas_clip_r = ps.clip_r
+			ctx.canvas_opacity = ps.opacity
 			n.custom(ctx, r, n.custom_data)
+			ctx.canvas_active = false
 		}
 	case .Box:
 	}

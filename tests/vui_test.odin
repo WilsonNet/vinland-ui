@@ -635,3 +635,42 @@ form_controls_defaults_and_interactions :: proc(t: ^testing.T) {
 	frame(ctx, build, input = {keys_pressed = {.End}})
 	testing.expect_value(t, val, 100)
 }
+
+@(test)
+canvas_follows_ancestor_clip_and_opacity :: proc(t: ^testing.T) {
+	ctx := setup()
+	defer teardown(ctx)
+	build :: proc() {
+		if ui.div("h-10 w-10 overflow-hidden opacity-50") {
+			ui.canvas("h-40 w-40 shrink-0", proc(ctx: ^ui.Context, r: ui.Rect, data: rawptr) {
+				ui.draw_quad(ctx, {{r.x, r.y}, {r.x + r.w, r.y}, {r.x + r.w, r.y + r.h}, {r.x, r.y + r.h}}, {1, 0, 0, 1})
+			})
+		}
+	}
+	frame(ctx, build)
+	found := false
+	for c in ctx.draw.cmds {
+		if c.params.x == f32(ui.Cmd_Kind.Quad) {
+			found = true
+			testing.expect(t, c.clip.z - c.clip.x <= 40.5 && c.clip.w - c.clip.y <= 40.5, "canvas drawing is clipped by its overflow-hidden parent")
+			testing.expect(t, abs(c.fill0.a - 0.5) < 0.01, "canvas drawing fades with its parent")
+		}
+	}
+	testing.expect(t, found, "quad emitted")
+}
+
+@(test)
+focused_input_sleeps_between_caret_blinks :: proc(t: ^testing.T) {
+	ctx := setup()
+	defer teardown(ctx)
+	@(static) buf: [dynamic]u8
+	build :: proc() {
+		res := ui.text_input(&buf, "w-40")
+		ui.focus(res.id)
+	}
+	for _ in 0 ..< 60 {
+		frame(ctx, build)
+	}
+	testing.expect(t, !ctx.animating, "a focused input does not keep the app rendering")
+	testing.expect(t, ctx.wake_at > ctx.time && ctx.wake_at <= ctx.time + 0.54, "it asks for a frame at the next blink")
+}

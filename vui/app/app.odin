@@ -689,7 +689,11 @@ next_frame :: proc(app: ^App) -> bool {
 	got := false
 	if !busy {
 		// idle: block until something happens (saves CPU), but wake periodically
-		if sdl.WaitEventTimeout(&e, 500) {
+		timeout: i32 = 500
+		if ctx.wake_at > 0 {
+			timeout = i32(clamp((ctx.wake_at - now_seconds(app)) * 1000 + 1, 1, 500))
+		}
+		if sdl.WaitEventTimeout(&e, timeout) {
 			handle_event(app, &e)
 			got = true
 		}
@@ -718,6 +722,7 @@ next_frame :: proc(app: ^App) -> bool {
 	if app.input.mods == {} && !app.synthetic_mods {
 		app.input.mods = map_mods(sdl.GetModState())
 	}
+	ctx.steady_caret = app.cfg.hidden
 	vui.begin_frame(ctx, app.input, app.logical, app.scale, now_seconds(app))
 	return app.running
 }

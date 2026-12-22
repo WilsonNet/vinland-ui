@@ -348,9 +348,16 @@ Context :: struct {
 	drag_scroll0: f32,
 	cursor:       Cursor,
 	animating:    bool,
+	wake_at:      f64, // time of the next frame an otherwise idle UI needs (caret blink); 0 = none
+	steady_caret: bool, // never blink: keeps screenshots repeatable
 	text_input_wanted: bool,
 	text_input_rect: Rect,
 	draw:         Draw_List,
+	// Clip and opacity the draw_* helpers follow while a canvas callback runs
+	canvas_active:  bool,
+	canvas_clip:    Rect,
+	canvas_clip_r:  [4]f32,
+	canvas_opacity: f32,
 	overlays:     [dynamic]i32,
 	root:         i32,
 	last_idx:     i32,
@@ -542,6 +549,7 @@ begin_frame :: proc(ctx: ^Context, input: Input, viewport: [2]f32, scale: f32, t
 	ctx.scale = scale > 0 ? scale : 1
 	ctx.input = input
 	ctx.animating = false
+	ctx.wake_at = 0
 	ctx.text_input_wanted = false
 	if ctx.atlas.reset_requested {
 		atlas_clear(&ctx.atlas)
