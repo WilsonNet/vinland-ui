@@ -190,6 +190,10 @@ def capture(out_dir: str, only: set, shots: bool):
 
 # --------------------------------------------------------------------------- html
 
+# Pages whose examples run live, and the WebAssembly build that draws them. vui.wasm (the whole
+# showroom, ./build.sh with wasm-ld) can draw any page; it is large, so only pages that need motion use it.
+LIVE = {"showcase": "demos.wasm", "particles": "vui.wasm"}
+
 def page_html(doc, pages, groups, prev_p, next_p):
     slug = doc["slug"]
     title = doc["title"]
@@ -198,7 +202,7 @@ def page_html(doc, pages, groups, prev_p, next_p):
     toc = []
     k = 0
     last_heading = title
-    live = slug == "showcase"
+    live = LIVE.get(slug)
     blocks = doc["blocks"]
     if blocks and blocks[0]["kind"] == "Para" and blocks[0].get("text") == desc:
         blocks = blocks[1:]
@@ -233,7 +237,9 @@ def page_html(doc, pages, groups, prev_p, next_p):
                 alt = f"{title}: {last_heading} (rendered by vinland-ui)"
                 canvas = ""
                 if live:
-                    canvas = f'<canvas id="vui-{slugify(last_heading)}" tabindex="0" style="height:{h:.0f}px" aria-label="Live demo: {html.escape(last_heading)}"></canvas>'
+                    # vui.wasm numbers the examples of a page, demos.wasm names them
+                    cid = f"vex-{k}" if live == "vui.wasm" else f"vui-{slugify(last_heading)}"
+                    canvas = f'<canvas id="{cid}" tabindex="0" style="height:{h:.0f}px" aria-label="Live demo: {html.escape(last_heading)}"></canvas>'
                 img = (f'<div class="preview">{canvas}<img class="only-light" src="img/{slug}-{k}-light.webp" width="{w:.0f}" height="{h:.0f}" alt="{html.escape(alt)}" loading="lazy">'
                        f'<img class="only-dark" src="img/{slug}-{k}-dark.webp" width="{w:.0f}" height="{h:.0f}" alt="{html.escape(alt)}" loading="lazy"></div>')
             body.append(f'<figure class="fig">{img}<pre class="code"><code>{highlight(b.get("code", ""))}</code></pre></figure>')
@@ -267,7 +273,7 @@ def page_html(doc, pages, groups, prev_p, next_p):
         ],
     }]
     ld_json = json.dumps(ld).replace("</", "<\\/")
-    live_script = '<script src="odin.js" defer></script><script src="live.js" defer></script>' if live else ""
+    live_script = f'<meta id="vui-page" content="{slug}"><script src="odin.js" defer></script><script src="live.js" data-wasm="{live}" defer></script>' if live else ""
     return f"""<!doctype html>
 <html lang="en" id="vui-root">
 <head>
@@ -416,9 +422,12 @@ def build(out_dir: str, only: set, shots: bool):
     with open(os.path.join(out_dir, "404.html"), "w") as f:
         f.write(nf)
     # live demos: wasm + Odin's JS runtime
-    wasm = os.path.join(ROOT, "build/demos.wasm")
-    if os.path.exists(wasm):
-        shutil.copy(wasm, os.path.join(out_dir, "demos.wasm"))
+    found = False
+    for src in ("build/demos.wasm", "build/web/vui.wasm"):
+        if os.path.exists(os.path.join(ROOT, src)):
+            shutil.copy(os.path.join(ROOT, src), os.path.join(out_dir, os.path.basename(src)))
+            found = True
+    if found:
         odin_root = subprocess.run(["odin", "root"], capture_output=True, text=True).stdout.strip()
         shutil.copy(os.path.join(odin_root, "core/sys/wasm/js/odin.js"), os.path.join(out_dir, "odin.js"))
     print(f"wrote {len(order)} pages to {out_dir}")

@@ -174,7 +174,7 @@ Tests: `python3 tests/hot/test_hot.py` (37 end-to-end cases, positive and negati
 https://wilsonnet.github.io/vinland-ui/ is the showroom published as a static site that mirrors
 the desktop app (same sidebar, hatched gutters, previews and code panels): every page's text,
 tables and code are real HTML, previews are screenshots captured from the native showroom
-(light and dark), and the component showcase runs live through WebAssembly + WebGL2.
+(light and dark), and the component showcase and the particles run live through WebAssembly + WebGL2.
 
 ```bash
 ./build.sh release
