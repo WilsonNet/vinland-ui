@@ -81,6 +81,11 @@
    "group": "Core concepts"
   },
   {
+   "slug": "particles",
+   "title": "Particles",
+   "group": "Core concepts"
+  },
+  {
    "slug": "game-ui",
    "title": "Game UI",
    "group": "Core concepts"
@@ -1511,6 +1516,10 @@
        "press, move in steps, release"
       ],
       [
+       "hover TEXT [nth]",
+       "moves the pointer onto an element, for hover styles and tooltips"
+      ],
+      [
        "drag-text TEXT DX DY",
        "drags an element by an offset"
       ],
@@ -2772,7 +2781,7 @@
    "title": "Canvas & charts",
    "group": "Core concepts",
    "desc": "Draw charts, meters and dials with vector primitives inside the layout: lines, arcs, curves and gradient fills.",
-   "content_bottom": 3330.0,
+   "content_bottom": 3513.0,
    "blocks": [
     {
      "kind": "Para",
@@ -2818,6 +2827,18 @@
        "fill under a curve with a vertical gradient"
       ],
       [
+       "ui.draw_glow(ctx, center, r, color)",
+       "soft disc that fades out at r"
+      ],
+      [
+       "ui.draw_soft_rect(ctx, rect, color, radius, blur)",
+       "rounded rectangle with a soft edge"
+      ],
+      [
+       "ui.particles_draw(ctx, &pool)",
+       "a pool of particles, see the Particles page"
+      ],
+      [
        "ui.oklch(l, c, h)",
        "colors in OKLCH, the same space as Tailwind v4 and modern CSS"
       ]
@@ -2840,7 +2861,7 @@
      "code": "ui.canvas(\"h-40 w-full\", eq_chart)",
      "rect": [
       356.0,
-      1393.0,
+      1576.0,
       608.0,
       208.0
      ],
@@ -2862,7 +2883,7 @@
      "code": "if ui.div(\"flex gap-8\") {\n    values := [4]f32{0.15, 0.4, 0.65, 0.9}\n    for v, i in values {\n        ui.push_id(i)\n        if ui.div(\"flex flex-col items-center gap-1\") {\n            d := new(f32, context.temp_allocator)\n            d^ = v\n            ui.canvas(\"size-12\", dial, d)\n            ui.text(DIAL_LABELS[i], \"text-xs font-medium tracking-wide text-gray-500 dark:text-gray-400\")\n        }\n        ui.pop_id()\n    }\n}",
      "rect": [
       356.0,
-      1857.0,
+      2040.0,
       608.0,
       132.0
      ],
@@ -2884,7 +2905,7 @@
      "code": "if ui.div(\"grid grid-cols-3 gap-4\") {\n    for i in 0 ..< 3 {\n        ui.push_id(i)\n        if ui.div(\"rounded-lg p-3 ring-1 ring-gray-950/10 dark:ring-white/10\") {\n            ui.text(SPARK_LABELS[i], \"text-xs font-medium text-gray-500 dark:text-gray-400\")\n            d := new(int, context.temp_allocator)\n            d^ = i\n            ui.canvas(\"mt-2 h-12 w-full\", sparkline, d)\n        }\n        ui.pop_id()\n    }\n}",
      "rect": [
       356.0,
-      2533.0,
+      2716.0,
       608.0,
       144.0
      ],
@@ -2896,6 +2917,170 @@
     {
      "kind": "Note",
      "text": "Draw procedures run during painting. Keep them allocation-free or use context.temp_allocator, which is reset after each frame."
+    }
+   ]
+  },
+  {
+   "ok": true,
+   "slug": "particles",
+   "title": "Particles",
+   "group": "Core concepts",
+   "desc": "Sparks, embers, rain and confetti on a canvas: fixed-size pools, repeatable pictures, one GPU instance per particle.",
+   "content_bottom": 3596.0,
+   "blocks": [
+    {
+     "kind": "Para",
+     "text": "Sparks, embers, rain and confetti on a canvas: fixed-size pools, repeatable pictures, one GPU instance per particle."
+    },
+    {
+     "kind": "Para",
+     "text": "Sparks, embers, rain, snow and confetti for canvases. A pool of particles has a fixed size and never allocates after it is made. Your app owns the pool, steps it once per frame and draws it inside a `ui.canvas`; every particle is one GPU instance."
+    },
+    {
+     "kind": "H2",
+     "text": "The parts"
+    },
+    {
+     "kind": "Table",
+     "rows": [
+      [
+       "ui.particles_make(capacity, seed)",
+       "a pool; free it with ui.particles_destroy"
+      ],
+      [
+       "ui.Particle_Emitter",
+       "how new particles look and move: area, angle, speed, life, size, colors, shape"
+      ],
+      [
+       "ui.particles_flow(&pool, &emitter, rate, dt)",
+       "a steady stream of rate particles per second at any frame rate"
+      ],
+      [
+       "ui.particles_burst(&pool, emitter, n)",
+       "n particles at once; returns how many fitted"
+      ],
+      [
+       "ui.particles_update(&pool, dt, forces)",
+       "moves them: gravity, wind, drag, turbulence"
+      ],
+      [
+       "ui.particles_draw(ctx, &pool, opacity)",
+       "draws them; follows the clip and opacity of the canvas"
+      ],
+      [
+       "ui.particles_reset(&pool, seed)",
+       "empties the pool and restarts the random sequence"
+      ]
+     ]
+    },
+    {
+     "kind": "Para",
+     "text": "Shapes are `.Dot`, `.Glow` (soft disc), `.Streak` (a line along the velocity) and `.Square` (turns with `spin`). Ranges such as `speed` and `life` are `{least, most}`, picked per particle. A zero `color_end` fades out, a zero `size_end` shrinks away."
+    },
+    {
+     "kind": "H2",
+     "text": "Embers"
+    },
+    {
+     "kind": "Para",
+     "text": "A stream of glows rises against gravity. Turbulence makes the paths curl, so they never look like straight lines."
+    },
+    {
+     "kind": "Example",
+     "code": "ui.canvas(\"h-56 w-full bg-gray-950\", embers_canvas, &s.demo.embers)",
+     "rect": [
+      356.0,
+      1296.0,
+      608.0,
+      224.0
+     ],
+     "size": [
+      608.0,
+      224.0
+     ]
+    },
+    {
+     "kind": "H2",
+     "text": "Rain"
+    },
+    {
+     "kind": "Para",
+     "text": "Streaks are drawn along the velocity. With `drag`, particles take on the speed of the `wind`."
+    },
+    {
+     "kind": "Example",
+     "code": "ui.canvas(\"h-56 w-full bg-slate-900\", rain_canvas, &s.demo.rain)",
+     "rect": [
+      356.0,
+      1776.0,
+      608.0,
+      224.0
+     ],
+     "size": [
+      608.0,
+      224.0
+     ]
+    },
+    {
+     "kind": "H2",
+     "text": "Burst"
+    },
+    {
+     "kind": "Para",
+     "text": "Fire a burst from an event. The canvas asks for another frame only while particles are alive, so the app goes back to sleep."
+    },
+    {
+     "kind": "Example",
+     "code": "if ui.div(\"relative flex h-56 w-full items-center justify-center\") {\n    ui.canvas(\"pointer-events-none absolute inset-0\", confetti_canvas, &s.demo.confetti)\n    if ui.button(\"Celebrate\", \"relative rounded-full bg-violet-600 px-5 py-2 text-sm font-semibold text-white hover:bg-violet-500\") {\n        confetti_burst(&s.demo.confetti)\n    }\n}",
+     "rect": [
+      356.0,
+      2256.0,
+      608.0,
+      224.0
+     ],
+     "size": [
+      608.0,
+      224.0
+     ]
+    },
+    {
+     "kind": "H2",
+     "text": "Soft light"
+    },
+    {
+     "kind": "Para",
+     "text": "The canvas also has two soft primitives, useful with or without particles."
+    },
+    {
+     "kind": "Table",
+     "rows": [
+      [
+       "ui.draw_glow(ctx, center, radius, color)",
+       "disc that is full in the middle and gone at radius"
+      ],
+      [
+       "ui.draw_soft_rect(ctx, rect, color, radius, blur)",
+       "rounded rectangle whose edge fades over blur pixels"
+      ]
+     ]
+    },
+    {
+     "kind": "Example",
+     "code": "ui.canvas(\"h-40 w-full bg-gray-950\", glow_canvas)",
+     "rect": [
+      356.0,
+      3047.0,
+      608.0,
+      160.0
+     ],
+     "size": [
+      608.0,
+      160.0
+     ]
+    },
+    {
+     "kind": "Note",
+     "text": "The same seed and the same steps give the same picture. In a test, step the pool with a fixed `dt` and compare screenshots."
     }
    ]
   },

@@ -1,0 +1,80 @@
+---
+title: "Particles"
+description: "Sparks, embers, rain and confetti on a canvas: fixed-size pools, repeatable pictures, one GPU instance per particle."
+sidebar:
+  order: 11
+---
+
+import Preview from '../../../components/Preview.astro';
+
+Sparks, embers, rain and confetti on a canvas: fixed-size pools, repeatable pictures, one GPU instance per particle.
+
+Sparks, embers, rain, snow and confetti for canvases. A pool of particles has a fixed size and never allocates after it is made. Your app owns the pool, steps it once per frame and draws it inside a `ui.canvas`; every particle is one GPU instance.
+
+## The parts
+
+| Class | Effect |
+| --- | --- |
+| `ui.particles_make(capacity, seed)` | `a pool; free it with ui.particles_destroy` |
+| `ui.Particle_Emitter` | `how new particles look and move: area, angle, speed, life, size, colors, shape` |
+| `ui.particles_flow(&pool, &emitter, rate, dt)` | `a steady stream of rate particles per second at any frame rate` |
+| `ui.particles_burst(&pool, emitter, n)` | `n particles at once; returns how many fitted` |
+| `ui.particles_update(&pool, dt, forces)` | `moves them: gravity, wind, drag, turbulence` |
+| `ui.particles_draw(ctx, &pool, opacity)` | `draws them; follows the clip and opacity of the canvas` |
+| `ui.particles_reset(&pool, seed)` | `empties the pool and restarts the random sequence` |
+
+Shapes are `.Dot`, `.Glow` (soft disc), `.Streak` (a line along the velocity) and `.Square` (turns with `spin`). Ranges such as `speed` and `life` are `{least, most}`, picked per particle. A zero `color_end` fades out, a zero `size_end` shrinks away.
+
+## Embers
+
+A stream of glows rises against gravity. Turbulence makes the paths curl, so they never look like straight lines.
+
+<Preview src="particles-0" width={608} height={224} alt="Particles: Embers" live="vex-0" page="particles" />
+
+```odin
+ui.canvas("h-56 w-full bg-gray-950", embers_canvas, &s.demo.embers)
+```
+
+## Rain
+
+Streaks are drawn along the velocity. With `drag`, particles take on the speed of the `wind`.
+
+<Preview src="particles-1" width={608} height={224} alt="Particles: Rain" live="vex-1" page="particles" />
+
+```odin
+ui.canvas("h-56 w-full bg-slate-900", rain_canvas, &s.demo.rain)
+```
+
+## Burst
+
+Fire a burst from an event. The canvas asks for another frame only while particles are alive, so the app goes back to sleep.
+
+<Preview src="particles-2" width={608} height={224} alt="Particles: Burst" live="vex-2" page="particles" />
+
+```odin
+if ui.div("relative flex h-56 w-full items-center justify-center") {
+    ui.canvas("pointer-events-none absolute inset-0", confetti_canvas, &s.demo.confetti)
+    if ui.button("Celebrate", "relative rounded-full bg-violet-600 px-5 py-2 text-sm font-semibold text-white hover:bg-violet-500") {
+        confetti_burst(&s.demo.confetti)
+    }
+}
+```
+
+## Soft light
+
+The canvas also has two soft primitives, useful with or without particles.
+
+| Class | Effect |
+| --- | --- |
+| `ui.draw_glow(ctx, center, radius, color)` | `disc that is full in the middle and gone at radius` |
+| `ui.draw_soft_rect(ctx, rect, color, radius, blur)` | `rounded rectangle whose edge fades over blur pixels` |
+
+<Preview src="particles-3" width={608} height={160} alt="Particles: Soft light" live="vex-3" page="particles" />
+
+```odin
+ui.canvas("h-40 w-full bg-gray-950", glow_canvas)
+```
+
+:::note
+The same seed and the same steps give the same picture. In a test, step the pool with a fixed `dt` and compare screenshots.
+:::

@@ -44,6 +44,9 @@ Demo_State :: struct {
 	form_plan:     int,
 	form_slider:   f32,
 	form_saved:    string,
+	embers:        Particle_Demo,
+	rain:          Particle_Demo,
+	confetti:      Particle_Demo,
 }
 
 s: State

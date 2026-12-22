@@ -72,6 +72,8 @@ Rules:
 - **Note:** soft well with an accent icon; one sentence.
 - **Canvas examples:** charts and dials use `accent` for strokes, a 30% → 0% accent area fill,
   and `rule`-alpha grid lines.
+- **Particle examples:** dark well in both themes, because soft light needs a dark ground. Bursts
+  answer a click; nothing fires on its own.
 
 ## 6. Motion
 

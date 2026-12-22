@@ -34,6 +34,7 @@ test "navigate to canvas page"
 		{"dblclick TEXT", "double-clicks it"},
 		{"click-at X Y / move X Y", "pointer at logical coordinates"},
 		{"drag X1 Y1 X2 Y2 [steps]", "press, move in steps, release"},
+		{"hover TEXT [nth]", "moves the pointer onto an element, for hover styles and tooltips"},
 		{"drag-text TEXT DX DY", "drags an element by an offset"},
 		{"type TEXT / key NAME [mods]", "keyboard input, e.g. key k ctrl"},
 		{"scroll DY [X Y]", "mouse wheel, optionally at a point"},

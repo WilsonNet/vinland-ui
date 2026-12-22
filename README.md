@@ -51,7 +51,9 @@ first in the renderer and hands the second to a vocabulary people already know.
 - **Real layout.** Block flow, flexbox (grow/shrink/wrap/auto margins), grid (fr/px/auto tracks,
   spans), absolute/fixed positioning, scroll containers.
 - **Vector canvas.** `ui.canvas` boxes draw charts, meters and dials with GPU primitives
-  (`draw_line`, `draw_polyline`, `draw_arc`, `draw_area`, `draw_circle`), anti-aliased by SDF.
+  (`draw_line`, `draw_polyline`, `draw_arc`, `draw_area`, `draw_circle`, `draw_glow`), anti-aliased by SDF.
+- **Particles.** Sparks, embers, rain and confetti on a canvas (`particles_flow`, `particles_burst`):
+  fixed-size pools, repeatable for a given seed, one GPU instance per particle.
 - **Fast.** Idle apps sleep; one instanced draw call per frame; a full mixing-desk UI renders in
   about 2 ms.
 - **Game UI.** Ornate geometry (`corner-bevel`, `corner-scoop`, `corner-notch`, `corner-t-arch`),

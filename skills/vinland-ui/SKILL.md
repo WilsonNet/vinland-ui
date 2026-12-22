@@ -295,6 +295,8 @@ coordinates. Primitives (one GPU instance each, SDF anti-aliased, no CPU tessell
 | `ui.draw_quad(ctx, {p0, p1, p2, p3}, color)` | filled convex quad, AA edges, either winding (perspective floors, lanes, beams) |
 | `ui.draw_quad_gradient(ctx, pts, top, bottom)` | convex quad with vertical gradient over its bounding box |
 | `ui.draw_triangle(ctx, a, b, c, color)` | filled triangle |
+| `ui.draw_glow(ctx, center, r, color)` | soft disc, gone at `r`: lights, embers |
+| `ui.draw_soft_rect(ctx, rect, color, radius, blur)` | rounded rect with a soft edge: clouds, haze |
 
 Pass per-instance data with `d := new(T, context.temp_allocator)` (reset after each frame).
 Read colors from tokens: `ui.theme().colors["accent"].dark`. A 270° knob is
@@ -303,6 +305,25 @@ pointer. Drag: inside the element, `ui.active() && .Left in ui.ctx_get().input.p
 follow `ctx.input.mouse` while `.Left in ctx.input.buttons`.
 
 Colors: `ui.oklch(l, c, h)` and `"oklch(...)"` in JSON themes, same space as Tailwind v4.
+
+### Particles
+
+Fixed-size pools, no allocation after `particles_make`, repeatable for a given seed. Keep the pool in
+app state, step it once per frame, draw it inside a canvas callback:
+
+```odin
+pool := ui.particles_make(256)                       // ui.particles_destroy(&pool)
+embers := ui.Particle_Emitter{area = {x, y, w, 4}, angle = -math.PI / 2, spread = 0.8,
+    speed = {20, 60}, life = {2, 5}, size = {3, 9}, color = orange, shape = .Glow}
+ui.particles_flow(&pool, &embers, 45, dt)            // 45 per second at any frame rate
+ui.particles_burst(&pool, sparks, 24)                // on an event
+ui.particles_update(&pool, dt, {gravity = {0, -12}, drag = 0.3, turbulence = 40})
+ui.particles_draw(ctx, &pool)
+```
+
+Shapes: `.Dot .Glow .Streak .Square`. Ranges are `{least, most}`. Zero `color_end` fades out, zero
+`size_end` shrinks away. `wind` needs `drag`. Use one pool per set of forces. Request frames only while
+`pool.count > 0`. For screenshots, reset with a seed and step with a fixed `dt`.
 
 ## Game UI and embedding in a game
 

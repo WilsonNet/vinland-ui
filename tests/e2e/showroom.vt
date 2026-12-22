@@ -82,3 +82,10 @@ test "forms docs page"
   click "Save changes"
   wait 3
   expect-text "Saved 'Untitled' (quality 65%)"
+
+test "particles page"
+  click "Particles"
+  wait 3
+  expect-text "The parts"
+  expect-class "Particles" text-accent
+  expect-frame-ms 40

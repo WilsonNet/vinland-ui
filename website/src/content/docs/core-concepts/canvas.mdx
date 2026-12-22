@@ -22,6 +22,9 @@ Utilities cover boxes and text. For charts, meters, dials and anything else that
 | `ui.draw_arc(ctx, center, r, start, sweep, color, width)` | `stroked arc, radians clockwise from +x` |
 | `ui.draw_circle(ctx, center, r, color)` | `filled disc` |
 | `ui.draw_area(ctx, points, base_y, top, bottom)` | `fill under a curve with a vertical gradient` |
+| `ui.draw_glow(ctx, center, r, color)` | `soft disc that fades out at r` |
+| `ui.draw_soft_rect(ctx, rect, color, radius, blur)` | `rounded rectangle with a soft edge` |
+| `ui.particles_draw(ctx, &pool)` | `a pool of particles, see the Particles page` |
 | `ui.oklch(l, c, h)` | `colors in OKLCH, the same space as Tailwind v4 and modern CSS` |
 
 Coordinates are logical pixels in window space; the renderer scales them to the display. Every primitive is one GPU instance shaded with a signed distance function, so edges are anti-aliased at any scale and nothing is tessellated on the CPU. A 160-point curve costs 160 instances; a full mixing-desk screen stays around 600.

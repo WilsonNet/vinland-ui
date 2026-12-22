@@ -220,8 +220,35 @@ draw_line :: proc(ctx: ^Context, a, b: [2]f32, color: Color, thickness: f32 = 1)
 	emit(ctx, c)
 }
 
-// Connected line segments.
+// Connected line segments. Round caps would overlap at every joint and show as beads through a
+// translucent color, so those lines are built from quads that meet edge to edge instead.
 draw_polyline :: proc(ctx: ^Context, pts: [][2]f32, color: Color, thickness: f32 = 1) {
+	if len(pts) > 2 && color.a < 1 {
+		// Offset from a point to the edge of the line, along the bisector of both segments
+		side :: proc(pts: [][2]f32, i: int, hw: f32) -> [2]f32 {
+			normal :: proc(a, b: [2]f32) -> [2]f32 {
+				d := b - a
+				l := math.sqrt(d.x * d.x + d.y * d.y)
+				return l > 1e-6 ? {-d.y / l, d.x / l} : {}
+			}
+			n0 := i > 0 ? normal(pts[i - 1], pts[i]) : normal(pts[0], pts[1])
+			n1 := i + 1 < len(pts) ? normal(pts[i], pts[i + 1]) : n0
+			m := n0 + n1
+			len2 := m.x * m.x + m.y * m.y
+			if len2 < 0.5 { // nearly turns back on itself: no long spike
+				return n1 * hw
+			}
+			return m * (2 * hw / len2)
+		}
+		hw := thickness * 0.5
+		s0 := side(pts, 0, hw)
+		for i in 1 ..< len(pts) {
+			s1 := side(pts, i, hw)
+			draw_quad(ctx, {pts[i - 1] - s0, pts[i] - s1, pts[i] + s1, pts[i - 1] + s0}, color)
+			s0 = s1
+		}
+		return
+	}
 	for i in 1 ..< len(pts) {
 		draw_line(ctx, pts[i - 1], pts[i], color, thickness)
 	}
@@ -319,6 +346,26 @@ draw_triangle :: proc(ctx: ^Context, a, b, c: [2]f32, color: Color) {
 // Filled circle.
 draw_circle :: proc(ctx: ^Context, center: [2]f32, radius: f32, color: Color) {
 	draw_rect(ctx, {center.x - radius, center.y - radius, radius * 2, radius * 2}, color, radius)
+}
+
+// Rounded rectangle with gaussian soft edges. `blur` is how far the edge fades, half of it
+// inside the rectangle and half outside: clouds, haze, light pools.
+draw_soft_rect :: proc(ctx: ^Context, r: Rect, color: Color, radius, blur: f32) {
+	if r.w <= 0 || r.h <= 0 {
+		return
+	}
+	ps := canvas_state(ctx)
+	c := base_cmd(ctx, &ps, r, .Shadow)
+	c.radii = scaled_radii(ctx, {radius, radius, radius, radius}, r.w, r.h)
+	c.fill0 = col4(color, ps.opacity)
+	c.params[1] = max(blur, 0) * 0.2 * ctx.scale
+	emit(ctx, c)
+}
+
+// Soft disc: full color in the middle, gone at `radius`. One instance, for lights and embers.
+draw_glow :: proc(ctx: ^Context, center: [2]f32, radius: f32, color: Color) {
+	h := radius * 0.5
+	draw_soft_rect(ctx, {center.x - h, center.y - h, radius, radius}, color, h, radius)
 }
 
 // ---------------------------------------------------------------------------

@@ -322,6 +322,60 @@ canvas_primitives_emit_instances :: proc(t: ^testing.T) {
 
 
 @(test)
+particles_are_bounded_and_repeatable :: proc(t: ^testing.T) {
+	e := ui.Particle_Emitter{area = {0, 0, 100, 10}, angle = -1.5, spread = 1, speed = {20, 60}, life = {0.5, 1}, size = {1, 3}, color = ui.WHITE}
+	run :: proc(e: ui.Particle_Emitter, fps: int) -> (p: ui.Particles, peak: int) {
+		e := e
+		p = ui.particles_make(64, 7)
+		for _ in 0 ..< fps * 2 {
+			ui.particles_flow(&p, &e, 30, 1 / f32(fps))
+			ui.particles_update(&p, 1 / f32(fps), {gravity = {0, 40}, drag = 0.5, turbulence = 30})
+			peak = max(peak, p.count)
+		}
+		return
+	}
+	a, _ := run(e, 60)
+	b, _ := run(e, 60)
+	slow, _ := run(e, 20)
+	defer ui.particles_destroy(&a)
+	defer ui.particles_destroy(&b)
+	defer ui.particles_destroy(&slow)
+	testing.expect(t, a.count > 10 && a.count == b.count && a.items[0].pos == b.items[0].pos, "same seed, same picture")
+	testing.expectf(t, abs(a.count - slow.count) <= 4, "flow does not depend on the frame rate: %d vs %d", a.count, slow.count)
+
+	testing.expect_value(t, ui.particles_burst(&a, e, 1000), 64 - b.count)
+	testing.expect_value(t, a.count, 64)
+	for _ in 0 ..< 80 {
+		ui.particles_update(&a, 1.0 / 60)
+	}
+	testing.expect_value(t, a.count, 0)
+}
+
+@(test)
+particles_draw_one_instance_each :: proc(t: ^testing.T) {
+	ctx := setup()
+	defer teardown(ctx)
+	@(static) pool: ui.Particles
+	pool = ui.particles_make(8)
+	defer ui.particles_destroy(&pool)
+	for shape in ui.Particle_Shape {
+		ui.particles_burst(&pool, {area = {20, 20, 10, 10}, speed = {50, 50}, life = {1, 1}, size = {4, 4}, size_end = 1, color = ui.WHITE, shape = shape, stretch = 0.1}, 1)
+	}
+	frame(ctx, proc() {
+		ui.canvas("h-40 w-40", proc(ctx: ^ui.Context, r: ui.Rect, data: rawptr) {
+			before := len(ctx.draw.cmds)
+			ui.particles_draw(ctx, &pool)
+			assert(len(ctx.draw.cmds) - before == len(ui.Particle_Shape))
+		})
+	})
+	glows := 0
+	for c in ctx.draw.cmds {
+		glows += int(c.params.x) == int(ui.Cmd_Kind.Shadow) ? 1 : 0
+	}
+	testing.expect_value(t, glows, 1)
+}
+
+@(test)
 clipboard_helper_preserves_text_and_newlines :: proc(t: ^testing.T) {
 	text, ok := vapp.clipboard_from_argv([]string{"sh", "-c", "printf 'clipboard-test\nsecond-line'"}, context.allocator)
 	defer delete(text)
