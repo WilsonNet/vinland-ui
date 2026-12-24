@@ -224,8 +224,9 @@ draw_line :: proc(ctx: ^Context, a, b: [2]f32, color: Color, thickness: f32 = 1)
 // translucent color, so those lines are built from quads that meet edge to edge instead.
 draw_polyline :: proc(ctx: ^Context, pts: [][2]f32, color: Color, thickness: f32 = 1) {
 	if len(pts) > 2 && color.a < 1 {
-		// Offset from a point to the edge of the line, along the bisector of both segments
-		side :: proc(pts: [][2]f32, i: int, hw: f32) -> [2]f32 {
+		// Offsets from a point to the edge of the line, for the segment that ends there and the one
+		// that starts there: along the bisector of both, so they meet edge to edge
+		side :: proc(pts: [][2]f32, i: int, hw: f32) -> (before, after: [2]f32) {
 			normal :: proc(a, b: [2]f32) -> [2]f32 {
 				d := b - a
 				l := math.sqrt(d.x * d.x + d.y * d.y)
@@ -235,17 +236,18 @@ draw_polyline :: proc(ctx: ^Context, pts: [][2]f32, color: Color, thickness: f32
 			n1 := i + 1 < len(pts) ? normal(pts[i], pts[i + 1]) : n0
 			m := n0 + n1
 			len2 := m.x * m.x + m.y * m.y
-			if len2 < 0.5 { // nearly turns back on itself: no long spike
-				return n1 * hw
+			if len2 < 0.5 { // nearly turns back on itself: square ends, no long spike
+				return n0 * hw, n1 * hw
 			}
-			return m * (2 * hw / len2)
+			off := m * (2 * hw / len2)
+			return off, off
 		}
 		hw := thickness * 0.5
-		s0 := side(pts, 0, hw)
+		_, s0 := side(pts, 0, hw)
 		for i in 1 ..< len(pts) {
-			s1 := side(pts, i, hw)
+			s1, next := side(pts, i, hw)
 			draw_quad(ctx, {pts[i - 1] - s0, pts[i] - s1, pts[i] + s1, pts[i - 1] + s0}, color)
-			s0 = s1
+			s0 = next
 		}
 		return
 	}
