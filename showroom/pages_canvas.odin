@@ -14,9 +14,13 @@ page_canvas :: proc() {
 		{"ui.draw_arc(ctx, center, r, start, sweep, color, width)", "stroked arc, radians clockwise from +x"},
 		{"ui.draw_circle(ctx, center, r, color)", "filled disc"},
 		{"ui.draw_area(ctx, points, base_y, top, bottom)", "fill under a curve with a vertical gradient"},
+		{"ui.draw_quad(ctx, points, color)", "filled convex quad: perspective floors, lanes, beams"},
+		{"ui.draw_quad_gradient(ctx, points, top, bottom)", "the same with a vertical gradient"},
+		{"ui.draw_triangle(ctx, a, b, c, color)", "filled triangle"},
 		{"ui.draw_glow(ctx, center, r, color)", "soft disc that fades out at r"},
 		{"ui.draw_text(ctx, pos, text, size, color, family, weight)", "one line of text, centered, at any size and sub-pixel position"},
 		{"ui.draw_soft_rect(ctx, rect, color, radius, blur)", "rounded rectangle with a soft edge"},
+		{"ui.draw_image(ctx, rect, img, tint, uv)", "an image stretched over a rect, tinted, cropped or mirrored"},
 		{"ui.particles_draw(ctx, &pool)", "a pool of particles, see the Particles page"},
 		{"ui.oklch(l, c, h)", "colors in OKLCH, the same space as Tailwind v4 and modern CSS"},
 	})
@@ -61,6 +65,17 @@ page_canvas :: proc() {
 				ui.pop_id()
 			}
 		}
+	}
+
+	h2("Moving images")
+	para("Simulations, video frames and heat maps are easiest to compute as pixels. Register an image once, stream new pixels into it with ui.image_update and stretch it over the canvas: a small image looks smooth when it is scaled up. This pool is 96 by 40 pixels; the lower half is the same image, mirrored and tinted.")
+	ref_table({
+		{"ui.image_register(ctx, rgba, w, h)", "makes the image; RGBA, 8 bits each, straight alpha"},
+		{"ui.image_update(ctx, img, rgba)", "replaces its pixels; the size stays, and so does the GPU texture"},
+		{"ui.draw_image(ctx, rect, img, tint, uv)", "draws it; uv picks a part (0..1), {1, 0, -1, 1} mirrors it sideways, {0, 1, 1, -1} upside down"},
+	})
+	if example("p-0", false) {
+		ui.canvas("h-48 w-full bg-gray-950", pool_canvas, &s.demo.pool)
 	}
 	note("Draw procedures run during painting. Keep them allocation-free or use context.temp_allocator, which is reset after each frame.")
 }
@@ -115,6 +130,36 @@ dial :: proc(ctx: ^ui.Context, r: ui.Rect, data: rawptr) {
 	dir := [2]f32{math.cos(ang), math.sin(ang)}
 	ink := ui.WHITE if ui.is_dark() else ui.oklch(0.21, 0.03, 265)
 	ui.draw_line(ctx, c + dir * (rad - 9), c + dir * (rad - 2), ink, 2)
+}
+
+POOL_W :: 96
+POOL_H :: 40
+
+// Light on moving water, computed pixel by pixel
+pool_canvas :: proc(ctx: ^ui.Context, r: ui.Rect, data: rawptr) {
+	img := (^ui.Image_Id)(data)
+	t := f32(ctx.time)
+	px := make([]u8, POOL_W * POOL_H * 4, context.temp_allocator)
+	for y in 0 ..< POOL_H {
+		for x in 0 ..< POOL_W {
+			u, v := f32(x) / 9, f32(y) / 6
+			for n in 0 ..< 3 {
+				u, v = u + 0.6 * math.sin(v * 1.1 + t * 0.7 + f32(n)), v + 0.6 * math.cos(u * 1.2 - t * 0.5)
+			}
+			light := math.pow(1 - abs(math.sin(u) * math.cos(v)), 5)
+			i := (y * POOL_W + x) * 4
+			px[i], px[i + 1], px[i + 2], px[i + 3] = u8(20 + 150 * light), u8(90 + 160 * light), u8(150 + 105 * light), 255
+		}
+	}
+	if img^ == 0 {
+		img^ = ui.image_register(ctx, px, POOL_W, POOL_H)
+	} else {
+		ui.image_update(ctx, img^, px)
+	}
+	half := r.h * 0.6
+	ui.draw_image(ctx, {r.x, r.y, r.w, half}, img^)
+	ui.draw_image(ctx, {r.x, r.y + half, r.w, r.h - half}, img^, {0.35, 0.45, 0.7, 1}, {0, 1, 1, -1})
+	ctx.animating = true
 }
 
 sparkline :: proc(ctx: ^ui.Context, r: ui.Rect, data: rawptr) {

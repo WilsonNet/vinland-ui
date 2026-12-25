@@ -206,7 +206,7 @@ a mismatch). Keep `--out` on disk, not tmpfs. Tests: `python3 tests/hot/test_hot
 | `ui.text(str, class)` | text element (one run) |
 | `if ui.p(class) { ui.span(str, class) ... }` | paragraph with styled inline runs (bold word, inline code, links) |
 | `ui.icon(handle, "size-5 text-gray-500")` | vector icon; color from `text-*` or `fill-*` |
-| `ui.image(img, "h-48 w-full object-cover rounded-lg")` | raster image (`ui.image_register(ctx, rgba, w, h)`) |
+| `ui.image(img, "h-48 w-full object-cover rounded-lg")` | raster image (`ui.image_register(ctx, rgba, w, h)`); `ui.image_update(ctx, img, rgba)` streams new pixels of the same size (simulation, video) |
 | `ui.button(label, class, flags) -> bool` | focusable text button; true when activated |
 | `ui.checkbox(&b, label, class, flags) -> bool` | theme-styled checkbox (`accent-*` to customize); returns true when toggled |
 | `ui.radio(&v, option, label, class, flags) -> bool` | theme-styled radio option (`accent-*` to customize); returns true when changed |
@@ -295,6 +295,7 @@ coordinates. Primitives (one GPU instance each, SDF anti-aliased, no CPU tessell
 | `ui.draw_quad(ctx, {p0, p1, p2, p3}, color)` | filled convex quad, AA edges, either winding (perspective floors, lanes, beams) |
 | `ui.draw_quad_gradient(ctx, pts, top, bottom)` | convex quad with vertical gradient over its bounding box |
 | `ui.draw_triangle(ctx, a, b, c, color)` | filled triangle |
+| `ui.draw_image(ctx, rect, img, tint, uv)` | image stretched over a rect; `uv` picks a part, `{1, 0, -1, 1}` mirrors it |
 | `ui.draw_glow(ctx, center, r, color)` | soft disc, gone at `r`: lights, embers |
 | `ui.draw_text(ctx, pos, text, size, color, family, weight)` | one line of text centered on `pos.x`, baseline at `pos.y`; not pixel-snapped, so it moves and scales smoothly |
 | `ui.draw_soft_rect(ctx, rect, color, radius, blur)` | rounded rect with a soft edge: clouds, haze |

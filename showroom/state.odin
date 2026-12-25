@@ -47,6 +47,7 @@ Demo_State :: struct {
 	embers:        Particle_Demo,
 	rain:          Particle_Demo,
 	confetti:      Particle_Demo,
+	pool:          ui.Image_Id,
 }
 
 s: State

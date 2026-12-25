@@ -22,8 +22,13 @@ Utilities cover boxes and text. For charts, meters, dials and anything else that
 | `ui.draw_arc(ctx, center, r, start, sweep, color, width)` | `stroked arc, radians clockwise from +x` |
 | `ui.draw_circle(ctx, center, r, color)` | `filled disc` |
 | `ui.draw_area(ctx, points, base_y, top, bottom)` | `fill under a curve with a vertical gradient` |
+| `ui.draw_quad(ctx, points, color)` | `filled convex quad: perspective floors, lanes, beams` |
+| `ui.draw_quad_gradient(ctx, points, top, bottom)` | `the same with a vertical gradient` |
+| `ui.draw_triangle(ctx, a, b, c, color)` | `filled triangle` |
 | `ui.draw_glow(ctx, center, r, color)` | `soft disc that fades out at r` |
+| `ui.draw_text(ctx, pos, text, size, color, family, weight)` | `one line of text, centered, at any size and sub-pixel position` |
 | `ui.draw_soft_rect(ctx, rect, color, radius, blur)` | `rounded rectangle with a soft edge` |
+| `ui.draw_image(ctx, rect, img, tint, uv)` | `an image stretched over a rect, tinted, cropped or mirrored` |
 | `ui.particles_draw(ctx, &pool)` | `a pool of particles, see the Particles page` |
 | `ui.oklch(l, c, h)` | `colors in OKLCH, the same space as Tailwind v4 and modern CSS` |
 
@@ -80,6 +85,22 @@ if ui.div("grid grid-cols-3 gap-4") {
         ui.pop_id()
     }
 }
+```
+
+## Moving images
+
+Simulations, video frames and heat maps are easiest to compute as pixels. Register an image once, stream new pixels into it with ui.image_update and stretch it over the canvas: a small image looks smooth when it is scaled up. This pool is 96 by 40 pixels; the lower half is the same image, mirrored and tinted.
+
+| Class | Effect |
+| --- | --- |
+| `ui.image_register(ctx, rgba, w, h)` | `makes the image; RGBA, 8 bits each, straight alpha` |
+| `ui.image_update(ctx, img, rgba)` | `replaces its pixels; the size stays, and so does the GPU texture` |
+| `ui.draw_image(ctx, rect, img, tint, uv)` | `draws it; uv picks a part (0..1), {1, 0, -1, 1} mirrors it sideways, {0, 1, 1, -1} upside down` |
+
+<Preview src="canvas-3" width={608} height={192} alt="Canvas & charts: Moving images" live="vex-3" page="canvas" />
+
+```odin
+ui.canvas("h-48 w-full bg-gray-950", pool_canvas, &s.demo.pool)
 ```
 
 :::note

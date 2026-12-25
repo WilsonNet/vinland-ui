@@ -341,6 +341,22 @@ draw_quad_gradient :: proc(ctx: ^Context, pts: [4][2]f32, top: Color, bottom: Co
 }
 
 // Filled triangle (logical coordinates).
+// An image stretched over `r` and multiplied by `tint`. `uv` picks a part of it (0..1); a negative
+// width or height mirrors it: {1, 0, -1, 1}.
+draw_image :: proc(ctx: ^Context, r: Rect, img: Image_Id, tint: Color = {1, 1, 1, 1}, uv: Rect = {0, 0, 1, 1}) {
+	if img == 0 || int(img) > len(ctx.images) || ctx.images[img - 1].freed || !(r.w > 0) || !(r.h > 0) {
+		return
+	}
+	ps := canvas_state(ctx)
+	c := base_cmd(ctx, &ps, r, .Image)
+	c.uv = {uv.x, uv.y, uv.w, uv.h}
+	if ctx.images[img - 1].flip_y {
+		c.uv = {uv.x, 1 - uv.y, uv.w, -uv.h}
+	}
+	c.fill0 = col4(tint, ps.opacity)
+	emit(ctx, c, img)
+}
+
 draw_triangle :: proc(ctx: ^Context, a, b, c: [2]f32, color: Color) {
 	draw_quad(ctx, {a, b, c, c}, color)
 }

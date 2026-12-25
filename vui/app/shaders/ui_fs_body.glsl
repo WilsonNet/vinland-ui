@@ -295,7 +295,7 @@ void main() {
 	} else {
 		vec2 tc = f_uv.xy + v_local / max(size, vec2(1e-4)) * f_uv.zw;
 		vec4 t = texture(u_image, tc);
-		col = vec4(t.rgb * t.a, t.a) * f_fill0.a;
+		col = vec4(t.rgb * f_fill0.rgb * t.a, t.a) * f_fill0.a;
 	}
 	// clip (world space)
 	vec2 w = v_world;

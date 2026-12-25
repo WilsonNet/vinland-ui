@@ -8,6 +8,8 @@
 
 - [ ] **Odin dev-2026-12**: regenerate the showroom and game-ui baselines (`vui-test --update`): the sidebar has a new Particles entry.
 
+- [ ] **macOS**: the Canvas page of the showroom on Metal, section "Moving images": the picture moves (`image_update` reuses the texture) and its lower half is darker (tint in `ui.metal`).
+
 - [ ] **macOS** (visible window): `./build/vui-hot examples/counter` on Metal swaps without closing the window. The headless suite (`python3 tests/hot/test_hot.py`, `.dylib` swaps) passes on macOS CI.
 - [ ] **Windows**: `tools/vui-hot/platform_other.odin` / `vui/hot/stat_other.odin` (`.dll`; Windows locks a loaded DLL, so deleting old builds fails silently until exit) are untested.
 

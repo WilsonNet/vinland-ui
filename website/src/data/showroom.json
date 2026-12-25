@@ -2781,7 +2781,7 @@
    "title": "Canvas & charts",
    "group": "Core concepts",
    "desc": "Draw charts, meters and dials with vector primitives inside the layout: lines, arcs, curves and gradient fills.",
-   "content_bottom": 3513.0,
+   "content_bottom": 4260.0,
    "blocks": [
     {
      "kind": "Para",
@@ -2827,12 +2827,32 @@
        "fill under a curve with a vertical gradient"
       ],
       [
+       "ui.draw_quad(ctx, points, color)",
+       "filled convex quad: perspective floors, lanes, beams"
+      ],
+      [
+       "ui.draw_quad_gradient(ctx, points, top, bottom)",
+       "the same with a vertical gradient"
+      ],
+      [
+       "ui.draw_triangle(ctx, a, b, c, color)",
+       "filled triangle"
+      ],
+      [
        "ui.draw_glow(ctx, center, r, color)",
        "soft disc that fades out at r"
       ],
       [
+       "ui.draw_text(ctx, pos, text, size, color, family, weight)",
+       "one line of text, centered, at any size and sub-pixel position"
+      ],
+      [
        "ui.draw_soft_rect(ctx, rect, color, radius, blur)",
        "rounded rectangle with a soft edge"
+      ],
+      [
+       "ui.draw_image(ctx, rect, img, tint, uv)",
+       "an image stretched over a rect, tinted, cropped or mirrored"
       ],
       [
        "ui.particles_draw(ctx, &pool)",
@@ -2861,7 +2881,7 @@
      "code": "ui.canvas(\"h-40 w-full\", eq_chart)",
      "rect": [
       356.0,
-      1576.0,
+      1531.0,
       608.0,
       208.0
      ],
@@ -2883,7 +2903,7 @@
      "code": "if ui.div(\"flex gap-8\") {\n    values := [4]f32{0.15, 0.4, 0.65, 0.9}\n    for v, i in values {\n        ui.push_id(i)\n        if ui.div(\"flex flex-col items-center gap-1\") {\n            d := new(f32, context.temp_allocator)\n            d^ = v\n            ui.canvas(\"size-12\", dial, d)\n            ui.text(DIAL_LABELS[i], \"text-xs font-medium tracking-wide text-gray-500 dark:text-gray-400\")\n        }\n        ui.pop_id()\n    }\n}",
      "rect": [
       356.0,
-      2040.0,
+      1995.0,
       608.0,
       132.0
      ],
@@ -2905,13 +2925,52 @@
      "code": "if ui.div(\"grid grid-cols-3 gap-4\") {\n    for i in 0 ..< 3 {\n        ui.push_id(i)\n        if ui.div(\"rounded-lg p-3 ring-1 ring-gray-950/10 dark:ring-white/10\") {\n            ui.text(SPARK_LABELS[i], \"text-xs font-medium text-gray-500 dark:text-gray-400\")\n            d := new(int, context.temp_allocator)\n            d^ = i\n            ui.canvas(\"mt-2 h-12 w-full\", sparkline, d)\n        }\n        ui.pop_id()\n    }\n}",
      "rect": [
       356.0,
-      2716.0,
+      2671.0,
       608.0,
       144.0
      ],
      "size": [
       608.0,
       144.0
+     ]
+    },
+    {
+     "kind": "H2",
+     "text": "Moving images"
+    },
+    {
+     "kind": "Para",
+     "text": "Simulations, video frames and heat maps are easiest to compute as pixels. Register an image once, stream new pixels into it with ui.image_update and stretch it over the canvas: a small image looks smooth when it is scaled up. This pool is 96 by 40 pixels; the lower half is the same image, mirrored and tinted."
+    },
+    {
+     "kind": "Table",
+     "rows": [
+      [
+       "ui.image_register(ctx, rgba, w, h)",
+       "makes the image; RGBA, 8 bits each, straight alpha"
+      ],
+      [
+       "ui.image_update(ctx, img, rgba)",
+       "replaces its pixels; the size stays, and so does the GPU texture"
+      ],
+      [
+       "ui.draw_image(ctx, rect, img, tint, uv)",
+       "draws it; uv picks a part (0..1), {1, 0, -1, 1} mirrors it sideways, {0, 1, 1, -1} upside down"
+      ]
+     ]
+    },
+    {
+     "kind": "Example",
+     "code": "ui.canvas(\"h-48 w-full bg-gray-950\", pool_canvas, &s.demo.pool)",
+     "rect": [
+      356.0,
+      3679.0,
+      608.0,
+      192.0
+     ],
+     "size": [
+      608.0,
+      192.0
      ]
     },
     {

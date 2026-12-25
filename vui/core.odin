@@ -1216,6 +1216,22 @@ image_register :: proc(ctx: ^Context, rgba: []u8, w, h: int) -> Image_Id {
 	return Image_Id(len(ctx.images))
 }
 
+// Replaces the pixels of an image made with image_register; its size stays. Meant for pictures that
+// change every frame (a simulation, a video): the backends keep the texture. Returns false when
+// `rgba` is too short or the texture belongs to the host.
+image_update :: proc(ctx: ^Context, img: Image_Id, rgba: []u8) -> bool {
+	if img == 0 || int(img) > len(ctx.images) {
+		return false
+	}
+	d := &ctx.images[img - 1]
+	if d.external || d.freed || len(rgba) < len(d.pixels) {
+		return false
+	}
+	copy(d.pixels, rgba)
+	d.dirty = true
+	return true
+}
+
 // Registers a texture the host already owns on the GPU (a game render target, a minimap
 // texture). vui samples it but never uploads, mip-maps or frees it. Call image_external_update
 // when the host recreates the texture. `nearest` samples without filtering on the SDL GPU

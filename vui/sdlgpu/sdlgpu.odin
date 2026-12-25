@@ -213,8 +213,9 @@ destroy :: proc(r: ^Renderer, ctx: ^vui.Context) {
 	r^ = {}
 }
 
-// One-shot synchronous texture upload (small or rare uploads).
-upload_texture :: proc(dev: ^sdl.GPUDevice, tex: ^sdl.GPUTexture, pixels: []u8, x, y, w, h: int, bpp: int) {
+// Texture upload with a buffer of its own. `cycle` leaves the old pixels to frames that are still
+// being drawn; only for uploads that replace the whole texture.
+upload_texture :: proc(dev: ^sdl.GPUDevice, tex: ^sdl.GPUTexture, pixels: []u8, x, y, w, h: int, bpp: int, cycle := false) {
 	size := w * h * bpp
 	if tex == nil || size <= 0 || len(pixels) < size {
 		return
@@ -235,7 +236,7 @@ upload_texture :: proc(dev: ^sdl.GPUDevice, tex: ^sdl.GPUTexture, pixels: []u8, 
 		return
 	}
 	cp := sdl.BeginGPUCopyPass(cmd)
-	sdl.UploadToGPUTexture(cp, {transfer_buffer = xfer, pixels_per_row = u32(w), rows_per_layer = u32(h)}, {texture = tex, x = u32(x), y = u32(y), w = u32(w), h = u32(h), d = 1}, false)
+	sdl.UploadToGPUTexture(cp, {transfer_buffer = xfer, pixels_per_row = u32(w), rows_per_layer = u32(h)}, {texture = tex, x = u32(x), y = u32(y), w = u32(w), h = u32(h), d = 1}, cycle)
 	sdl.EndGPUCopyPass(cp)
 	_ = sdl.SubmitGPUCommandBuffer(cmd)
 }
@@ -297,23 +298,24 @@ sync_images :: proc(r: ^Renderer, ctx: ^vui.Context) {
 		if !img.dirty || img.freed || img.external {
 			continue
 		}
-		if img.handle != 0 {
-			sdl.ReleaseGPUTexture(r.dev, cast(^sdl.GPUTexture)uintptr(img.handle))
-		}
-		img.handle = 0
 		img.dirty = false
 		if img.w <= 0 || img.h <= 0 || len(img.pixels) < img.w * img.h * 4 {
 			continue
 		}
-		levels := u32(1)
-		for (img.w >> levels) > 0 || (img.h >> levels) > 0 {
-			levels += 1
+		// The size of an image never changes, so new pixels go into the texture it has
+		tex := cast(^sdl.GPUTexture)uintptr(img.handle)
+		again := tex != nil
+		if !again {
+			levels := u32(1)
+			for (img.w >> levels) > 0 || (img.h >> levels) > 0 {
+				levels += 1
+			}
+			tex = make_texture(r.dev, img.w, img.h, .R8G8B8A8_UNORM, {.SAMPLER, .COLOR_TARGET}, levels)
+			if tex == nil {
+				continue
+			}
 		}
-		tex := make_texture(r.dev, img.w, img.h, .R8G8B8A8_UNORM, {.SAMPLER, .COLOR_TARGET}, levels)
-		if tex == nil {
-			continue
-		}
-		upload_texture(r.dev, tex, img.pixels, 0, 0, img.w, img.h, 4)
+		upload_texture(r.dev, tex, img.pixels, 0, 0, img.w, img.h, 4, cycle = again)
 		if cmd := sdl.AcquireGPUCommandBuffer(r.dev); cmd != nil {
 			sdl.GenerateMipmapsForGPUTexture(cmd, tex)
 			_ = sdl.SubmitGPUCommandBuffer(cmd)

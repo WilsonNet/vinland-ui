@@ -691,6 +691,40 @@ form_controls_defaults_and_interactions :: proc(t: ^testing.T) {
 }
 
 @(test)
+images_can_be_updated_and_drawn_on_a_canvas :: proc(t: ^testing.T) {
+	ctx := setup()
+	defer teardown(ctx)
+	px := [16]u8{0 ..< 16 = 9}
+	@(static) img: ui.Image_Id
+	img = ui.image_register(ctx, px[:], 2, 2)
+	ctx.images[img - 1].dirty = false
+	px[0] = 200
+	testing.expect(t, !ui.image_update(ctx, img, px[:12]), "too few pixels")
+	testing.expect(t, !ui.image_update(ctx, 0, px[:]) && !ui.image_update(ctx, img + 1, px[:]), "no such image")
+	testing.expect(t, !ctx.images[img - 1].dirty, "a refused update changes nothing")
+	testing.expect(t, ui.image_update(ctx, img, px[:]))
+	testing.expect(t, ctx.images[img - 1].dirty && ctx.images[img - 1].pixels[0] == 200)
+	outside := ui.image_register_external(ctx, 7, 2, 2)
+	testing.expect(t, !ui.image_update(ctx, outside, px[:]), "the host owns this one")
+
+	frame(ctx, proc() {
+		ui.canvas("h-10 w-10 opacity-50", proc(ctx: ^ui.Context, r: ui.Rect, data: rawptr) {
+			ui.draw_image(ctx, r, img, {1, 0, 0, 1}, {1, 0, -1, 1})
+			ui.draw_image(ctx, r, 0) // nothing to draw
+		})
+	})
+	found := 0
+	for c in ctx.draw.cmds {
+		if u32(c.params.x) == u32(ui.Cmd_Kind.Image) {
+			found += 1
+			testing.expect_value(t, c.uv, [4]f32{1, 0, -1, 1})
+			testing.expect(t, c.fill0.r == 1 && c.fill0.g == 0 && abs(c.fill0.a - 0.5) < 0.01, "tint and opacity")
+		}
+	}
+	testing.expect_value(t, found, 1)
+}
+
+@(test)
 canvas_follows_ancestor_clip_and_opacity :: proc(t: ^testing.T) {
 	ctx := setup()
 	defer teardown(ctx)

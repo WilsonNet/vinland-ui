@@ -404,7 +404,7 @@ fragment float4 fs_main(
 	} else {
 		float2 tc = in.f_uv.xy + in.v_local / max(size, float2(1e-4f)) * in.f_uv.zw;
 		float4 t = u_image.sample(s_image, tc);
-		col = float4(t.rgb * t.a, t.a) * in.f_fill0.a;
+		col = float4(t.rgb * in.f_fill0.rgb * t.a, t.a) * in.f_fill0.a;
 	}
 
 	float2 w = in.v_world;
