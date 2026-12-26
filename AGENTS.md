@@ -1,5 +1,13 @@
 # vinland-ui Repository Agent Rules
 
+## Always Evolving
+
+The framework, its tools and its renderers are not set in stone. They should keep evolving with the apps built on them.
+
+- When an app needs something the framework makes awkward, improve the framework instead of working around it in the app.
+- Replace what has been outgrown, migrate its users and remove the old version; do not keep two ways to do one thing.
+- Every rule and API below describes the current best answer and may be changed, together with its tests and documents.
+
 ## Cross-OS Isolation
 
 - Never add `when ODIN_OS` conditionals inside shared host/runner files (`vui/app/app.odin`, `vui/app/control.odin`, `vui/app/gpu.odin`, `tools/vui-test/main.odin`).
