@@ -278,6 +278,7 @@ Measured (tracker, continuous rendering, 1770×1140): GPU 1.1 ms/frame with flat
 | Path | |
 |---|---|
 | `vui/` | core: tree builder, utility parser, tokens, layout, text, paint |
+| `vui/rail/` | Railway HUD kit: cab gauges, controller ladder, line strip, stopping tape, signal lamps, station boards |
 | `vui/app/` | SDL3 host (Metal on macOS and Vulkan on Linux via SDL GPU, OpenGL 3.3 fallback) and control server |
 | `vui/fonts/` | embedded Inter, IBM Plex Mono, Source Serif 4 (OFL) |
 | `vui/icons/` | Heroicons (MIT) |
