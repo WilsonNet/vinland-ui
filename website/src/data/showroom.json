@@ -1083,7 +1083,7 @@
    "title": "Installation",
    "group": "Getting started",
    "desc": "Add vinland-ui to an Odin project and open your first window.",
-   "content_bottom": 2673.0,
+   "content_bottom": 2701.0,
    "blocks": [
     {
      "kind": "Para",
@@ -1095,11 +1095,11 @@
     },
     {
      "kind": "Para",
-     "text": "Odin (dev-2026-11 or newer), SDL3 development files, and Metal (macOS) or Vulkan (Linux) with automatic OpenGL 3.3 fallback. Fonts and icons are embedded, so there is nothing else to install."
+     "text": "Odin (dev-2026-12 or newer; .tool-versions names the version vinland-ui is developed with), SDL3 development files, and Metal (macOS) or Vulkan (Linux) with automatic OpenGL 3.3 fallback. Fonts and icons are embedded, so there is nothing else to install."
     },
     {
      "kind": "Code",
-     "code": "# macOS\nbrew install odin sdl3\n# Arch\nsudo pacman -S sdl3\n# Debian / Ubuntu\nsudo apt install libsdl3-dev",
+     "code": "# macOS\nbrew install odin sdl3\n# Arch\nsudo pacman -S odin sdl3\n# Debian / Ubuntu\nsudo apt install libsdl3-dev",
      "lang": "sh"
     },
     {
@@ -1428,7 +1428,7 @@
    "title": "Testing",
    "group": "Getting started",
    "desc": "Playwright-style end-to-end tests for native apps: click by text, assert on the element tree, diff screenshots against baselines. Headless runs are sandboxed.",
-   "content_bottom": 5337.0,
+   "content_bottom": 5361.0,
    "blocks": [
     {
      "kind": "Para",

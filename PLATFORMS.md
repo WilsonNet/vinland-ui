@@ -6,8 +6,6 @@
 
 - [ ] **Web** (from macOS): verify the Game UI page (`game-ui`) in the WebGL2 build; `textureGrad` + corner shapes come from the shared GLSL body.
 
-- [ ] **Odin dev-2026-12**: regenerate the showroom and game-ui baselines (`vui-test --update`): the sidebar has a new Particles entry.
-
 - [ ] **macOS**: the Canvas page of the showroom on Metal, section "Moving images": the picture moves (`image_update` reuses the texture) and its lower half is darker (tint in `ui.metal`).
 
 - [ ] **macOS** (visible window): `./build/vui-hot examples/counter` on Metal swaps without closing the window. The headless suite (`python3 tests/hot/test_hot.py`, `.dylib` swaps) passes on macOS CI.

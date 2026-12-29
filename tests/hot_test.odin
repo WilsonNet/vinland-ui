@@ -225,7 +225,7 @@ hot_snapshots_roundtrip :: proc(t: ^testing.T) {
 
 @(test)
 hot_keep_is_a_noop_in_normal_builds :: proc(t: ^testing.T) {
-	x := 5
+	@(static) x := 5
 	testing.expect(t, !vapp.keep(&x))
 	testing.expect(t, !vapp.is_hot())
 	testing.expect(t, vapp.hot_host() == nil)

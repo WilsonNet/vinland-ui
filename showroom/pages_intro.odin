@@ -110,11 +110,11 @@ for app.next_frame(&a) {
 
 page_installation :: proc() {
 	h2("Requirements")
-	para("Odin (dev-2026-11 or newer), SDL3 development files, and Metal (macOS) or Vulkan (Linux) with automatic OpenGL 3.3 fallback. Fonts and icons are embedded, so there is nothing else to install.")
+	para("Odin (dev-2026-12 or newer; .tool-versions names the version vinland-ui is developed with), SDL3 development files, and Metal (macOS) or Vulkan (Linux) with automatic OpenGL 3.3 fallback. Fonts and icons are embedded, so there is nothing else to install.")
 	code(`# macOS
 brew install odin sdl3
 # Arch
-sudo pacman -S sdl3
+sudo pacman -S odin sdl3
 # Debian / Ubuntu
 sudo apt install libsdl3-dev`, "sh")
 	h2("Add the packages")

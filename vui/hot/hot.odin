@@ -201,7 +201,7 @@ keep_key :: proc(expr: string, info: ^runtime.Type_Info, allocator := context.te
 
 @(private)
 type_name :: proc(sb: ^strings.Builder, info: ^runtime.Type_Info) {
-	if n, ok := info.variant.(runtime.Type_Info_Named); ok {
+	if n, ok := info.variant.(^runtime.Type_Info_Named); ok {
 		if n.pkg != "" {
 			strings.write_string(sb, n.pkg)
 			strings.write_byte(sb, '.')
@@ -209,7 +209,7 @@ type_name :: proc(sb: ^strings.Builder, info: ^runtime.Type_Info) {
 		strings.write_string(sb, n.name)
 		return
 	}
-	if p, ok := info.variant.(runtime.Type_Info_Pointer); ok {
+	if p, ok := info.variant.(^runtime.Type_Info_Pointer); ok {
 		strings.write_byte(sb, '^')
 		if p.elem == nil {
 			strings.write_string(sb, "rawptr")
@@ -265,50 +265,50 @@ fp_type :: proc(info: ^runtime.Type_Info, stack: ^[dynamic]^runtime.Type_Info) -
 
 	h := fp_mix(u64(info.size), u64(info.align))
 	switch v in info.variant {
-	case runtime.Type_Info_Named:
+	case ^runtime.Type_Info_Named:
 		h = fp_str(fp_str(fp_mix(h, 1), v.pkg), v.name)
 		h = fp_mix(h, fp_type(v.base, stack))
-	case runtime.Type_Info_Integer:
+	case ^runtime.Type_Info_Integer:
 		h = fp_mix(fp_mix(fp_mix(h, 2), u64(v.signed)), u64(v.endianness))
-	case runtime.Type_Info_Rune:
+	case ^runtime.Type_Info_Rune:
 		h = fp_mix(h, 3)
-	case runtime.Type_Info_Float:
+	case ^runtime.Type_Info_Float:
 		h = fp_mix(fp_mix(h, 4), u64(v.endianness))
-	case runtime.Type_Info_Complex:
+	case ^runtime.Type_Info_Complex:
 		h = fp_mix(h, 5)
-	case runtime.Type_Info_Quaternion:
+	case ^runtime.Type_Info_Quaternion:
 		h = fp_mix(h, 6)
-	case runtime.Type_Info_String:
+	case ^runtime.Type_Info_String:
 		h = fp_mix(fp_mix(fp_mix(h, 7), u64(v.is_cstring)), u64(v.encoding))
-	case runtime.Type_Info_Boolean:
+	case ^runtime.Type_Info_Boolean:
 		h = fp_mix(h, 8)
-	case runtime.Type_Info_Any:
+	case ^runtime.Type_Info_Any:
 		h = fp_mix(h, 9)
-	case runtime.Type_Info_Type_Id:
+	case ^runtime.Type_Info_Type_Id:
 		h = fp_mix(h, 10)
-	case runtime.Type_Info_Pointer:
+	case ^runtime.Type_Info_Pointer:
 		h = fp_mix(fp_mix(h, 11), fp_type(v.elem, stack))
-	case runtime.Type_Info_Multi_Pointer:
+	case ^runtime.Type_Info_Multi_Pointer:
 		h = fp_mix(fp_mix(h, 12), fp_type(v.elem, stack))
-	case runtime.Type_Info_Procedure:
+	case ^runtime.Type_Info_Procedure:
 		h = fp_mix(fp_mix(fp_mix(h, 13), u64(v.convention)), u64(v.variadic))
 		h = fp_mix(h, fp_type(v.params, stack))
 		h = fp_mix(h, fp_type(v.results, stack))
-	case runtime.Type_Info_Parameters:
+	case ^runtime.Type_Info_Parameters:
 		h = fp_mix(fp_mix(h, 14), u64(len(v.types)))
 		for t in v.types {
 			h = fp_mix(h, fp_type(t, stack))
 		}
-	case runtime.Type_Info_Array:
+	case ^runtime.Type_Info_Array:
 		h = fp_mix(fp_mix(fp_mix(h, 15), u64(v.count)), fp_type(v.elem, stack))
-	case runtime.Type_Info_Enumerated_Array:
+	case ^runtime.Type_Info_Enumerated_Array:
 		h = fp_mix(fp_mix(fp_mix(h, 16), u64(v.count)), fp_type(v.elem, stack))
 		h = fp_mix(fp_mix(h, fp_type(v.index, stack)), u64(v.is_sparse))
-	case runtime.Type_Info_Dynamic_Array:
+	case ^runtime.Type_Info_Dynamic_Array:
 		h = fp_mix(fp_mix(h, 17), fp_type(v.elem, stack))
-	case runtime.Type_Info_Slice:
+	case ^runtime.Type_Info_Slice:
 		h = fp_mix(fp_mix(h, 18), fp_type(v.elem, stack))
-	case runtime.Type_Info_Struct:
+	case ^runtime.Type_Info_Struct:
 		h = fp_mix(fp_mix(fp_mix(h, 19), u64(v.field_count)), u64(transmute(u8)v.flags))
 		h = fp_mix(h, u64(v.soa_kind))
 		for i in 0 ..< int(v.field_count) {
@@ -321,38 +321,38 @@ fp_type :: proc(info: ^runtime.Type_Info, stack: ^[dynamic]^runtime.Type_Info) -
 			}
 			h = fp_mix(h, fp_type(v.types[i], stack))
 		}
-	case runtime.Type_Info_Union:
+	case ^runtime.Type_Info_Union:
 		h = fp_mix(fp_mix(fp_mix(h, 20), u64(len(v.variants))), u64(v.tag_offset))
 		h = fp_mix(fp_mix(h, u64(v.no_nil)), u64(v.shared_nil))
 		for t in v.variants {
 			h = fp_mix(h, fp_type(t, stack))
 		}
-	case runtime.Type_Info_Enum:
+	case ^runtime.Type_Info_Enum:
 		h = fp_mix(fp_mix(h, 21), fp_type(v.base, stack))
 		for n, i in v.names {
 			h = fp_mix(fp_str(h, n), u64(v.values[i]))
 		}
-	case runtime.Type_Info_Map:
+	case ^runtime.Type_Info_Map:
 		h = fp_mix(fp_mix(h, 22), fp_type(v.key, stack))
 		h = fp_mix(h, fp_type(v.value, stack))
-	case runtime.Type_Info_Bit_Set:
+	case ^runtime.Type_Info_Bit_Set:
 		h = fp_mix(fp_mix(h, 23), fp_type(v.elem, stack))
 		h = fp_mix(fp_mix(fp_mix(h, fp_type(v.underlying, stack)), u64(v.lower)), u64(v.upper))
-	case runtime.Type_Info_Simd_Vector:
+	case ^runtime.Type_Info_Simd_Vector:
 		h = fp_mix(fp_mix(fp_mix(h, 24), u64(v.count)), fp_type(v.elem, stack))
-	case runtime.Type_Info_Matrix:
+	case ^runtime.Type_Info_Matrix:
 		h = fp_mix(fp_mix(fp_mix(h, 25), u64(v.row_count)), u64(v.column_count))
 		h = fp_mix(fp_mix(fp_mix(h, u64(v.elem_stride)), u64(v.layout)), fp_type(v.elem, stack))
-	case runtime.Type_Info_Soa_Pointer:
+	case ^runtime.Type_Info_Soa_Pointer:
 		h = fp_mix(fp_mix(h, 26), fp_type(v.elem, stack))
-	case runtime.Type_Info_Bit_Field:
+	case ^runtime.Type_Info_Bit_Field:
 		h = fp_mix(fp_mix(h, 27), fp_type(v.backing_type, stack))
 		for i in 0 ..< v.field_count {
 			h = fp_str(h, v.names[i])
 			h = fp_mix(fp_mix(h, u64(v.bit_sizes[i])), u64(v.bit_offsets[i]))
 			h = fp_mix(h, fp_type(v.types[i], stack))
 		}
-	case runtime.Type_Info_Fixed_Capacity_Dynamic_Array:
+	case ^runtime.Type_Info_Fixed_Capacity_Dynamic_Array:
 		h = fp_mix(fp_mix(fp_mix(h, 28), u64(v.capacity)), fp_type(v.elem, stack))
 	case:
 		h = fp_mix(h, 0xdead)
@@ -431,7 +431,7 @@ migrate :: proc(dst: rawptr, dst_info: ^runtime.Type_Info, src: rawptr, src_info
 base_of :: proc(info: ^runtime.Type_Info) -> ^runtime.Type_Info {
 	t := info
 	for t != nil {
-		n, ok := t.variant.(runtime.Type_Info_Named)
+		n, ok := t.variant.(^runtime.Type_Info_Named)
 		if !ok {
 			break
 		}
@@ -459,8 +459,8 @@ migrate_value :: proc(dst: rawptr, dst_info: ^runtime.Type_Info, src: rawptr, sr
 	sb := base_of(src_info)
 	label := path != "" ? path : "(value)"
 	#partial switch d in db.variant {
-	case runtime.Type_Info_Struct:
-		s, ok := sb.variant.(runtime.Type_Info_Struct)
+	case ^runtime.Type_Info_Struct:
+		s, ok := sb.variant.(^runtime.Type_Info_Struct)
 		if !ok || .raw_union in d.flags || .raw_union in s.flags || d.soa_kind != .None || s.soa_kind != .None {
 			append(&m.reset, strings.clone(label, allocator))
 			return
@@ -495,8 +495,8 @@ migrate_value :: proc(dst: rawptr, dst_info: ^runtime.Type_Info, src: rawptr, sr
 			}
 		}
 		return
-	case runtime.Type_Info_Array:
-		s, ok := sb.variant.(runtime.Type_Info_Array)
+	case ^runtime.Type_Info_Array:
+		s, ok := sb.variant.(^runtime.Type_Info_Array)
 		if !ok {
 			break
 		}
@@ -506,8 +506,8 @@ migrate_value :: proc(dst: rawptr, dst_info: ^runtime.Type_Info, src: rawptr, sr
 			migrate_value(rawptr(uintptr(dst) + uintptr(i * d.elem_size)), d.elem, rawptr(uintptr(src) + uintptr(i * s.elem_size)), s.elem, ep, m, allocator)
 		}
 		return
-	case runtime.Type_Info_Integer:
-		s, ok := sb.variant.(runtime.Type_Info_Integer)
+	case ^runtime.Type_Info_Integer:
+		s, ok := sb.variant.(^runtime.Type_Info_Integer)
 		if !ok || d.endianness != s.endianness {
 			break
 		}
@@ -518,8 +518,8 @@ migrate_value :: proc(dst: rawptr, dst_info: ^runtime.Type_Info, src: rawptr, sr
 		write_int(dst, db.size, v)
 		m.kept += 1
 		return
-	case runtime.Type_Info_Float:
-		_, ok := sb.variant.(runtime.Type_Info_Float)
+	case ^runtime.Type_Info_Float:
+		_, ok := sb.variant.(^runtime.Type_Info_Float)
 		if !ok || (db.size != 4 && db.size != 8) || (sb.size != 4 && sb.size != 8) {
 			break
 		}

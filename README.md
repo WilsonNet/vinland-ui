@@ -75,7 +75,7 @@ Inspired by Jetpack Compose (UI in the host language), Flutter (own the renderer
 
 ## Quick start
 
-Requirements: Odin `dev-2026-11` or newer, SDL3 development files, Metal (macOS) or Vulkan (Linux), or OpenGL 3.3 (automatic fallback).
+Requirements: Odin `dev-2026-12` or newer (the version it is developed with is in [`.tool-versions`](.tool-versions)), SDL3 development files, Metal (macOS) or Vulkan (Linux), or OpenGL 3.3 (automatic fallback).
 
 ```bash
 git clone https://github.com/WilsonNet/vinland-ui
