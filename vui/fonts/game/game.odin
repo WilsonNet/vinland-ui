@@ -11,6 +11,8 @@ import "core:strings"
 import vui "../.."
 
 CINZEL :: #load("../../../assets/fonts/Cinzel-Variable.ttf") // default instance (400)
+CINZEL_MEDIUM :: #load("../../../assets/fonts/Cinzel-Medium.ttf") // cut from the variable font at 500
+CINZEL_BOLD :: #load("../../../assets/fonts/Cinzel-Bold.ttf")
 CINZEL_DECORATIVE_REGULAR :: #load("../../../assets/fonts/CinzelDecorative-Regular.ttf")
 CINZEL_DECORATIVE_BOLD :: #load("../../../assets/fonts/CinzelDecorative-Bold.ttf")
 ALEGREYA_SANS_MEDIUM :: #load("../../../assets/fonts/AlegreyaSans-Medium.ttf")
@@ -20,6 +22,8 @@ ALEGREYA_SANS_EXTRABOLD :: #load("../../../assets/fonts/AlegreyaSans-ExtraBold.t
 register :: proc(ctx: ^vui.Context) {
 	f := &ctx.fonts
 	vui.font_register(f, "Cinzel", CINZEL, 400)
+	vui.font_register(f, "Cinzel", CINZEL_MEDIUM, 500)
+	vui.font_register(f, "Cinzel", CINZEL_BOLD, 700)
 	vui.font_register(f, "Cinzel Decorative", CINZEL_DECORATIVE_REGULAR, 400)
 	vui.font_register(f, "Cinzel Decorative", CINZEL_DECORATIVE_BOLD, 700)
 	vui.font_register(f, "Alegreya Sans", ALEGREYA_SANS_MEDIUM, 500)
